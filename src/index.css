@@ -1,0 +1,196 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 20% 98%;
+    --foreground: 220 25% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 25% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 25% 12%;
+
+    --primary: 220 60% 25%;
+    --primary-foreground: 40 30% 96%;
+
+    --secondary: 38 55% 92%;
+    --secondary-foreground: 220 25% 12%;
+
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 10% 46%;
+
+    --accent: 38 80% 55%;
+    --accent-foreground: 220 25% 12%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 13% 90%;
+    --input: 220 13% 90%;
+    --ring: 220 60% 25%;
+
+    --radius: 0.625rem;
+
+    /* Gov template colors */
+    --gov-blue: 220 100% 56%;
+    --gov-orange: 38 90% 55%;
+    --gov-green: 92 70% 48%;
+    --gov-red: 355 97% 41%;
+    --gov-purple: 244 82% 67%;
+
+    /* Surface layers */
+    --surface-warm: 38 30% 97%;
+    --surface-cool: 220 20% 97%;
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(220 60% 25%), hsl(220 55% 38%));
+    --gradient-gold: linear-gradient(135deg, hsl(38 80% 55%), hsl(30 85% 48%));
+
+    /* Shadows */
+    --shadow-sm: 0 1px 3px 0 hsl(220 25% 12% / 0.06), 0 1px 2px -1px hsl(220 25% 12% / 0.06);
+    --shadow-md: 0 4px 16px -2px hsl(220 25% 12% / 0.08), 0 2px 6px -2px hsl(220 25% 12% / 0.04);
+    --shadow-lg: 0 12px 40px -8px hsl(220 25% 12% / 0.12);
+    --shadow-phone: 0 25px 60px -12px hsl(220 25% 12% / 0.25);
+
+    --sidebar-background: 220 20% 97%;
+    --sidebar-foreground: 220 15% 30%;
+    --sidebar-primary: 220 60% 25%;
+    --sidebar-primary-foreground: 40 30% 96%;
+    --sidebar-accent: 38 55% 92%;
+    --sidebar-accent-foreground: 220 25% 12%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 220 60% 25%;
+  }
+
+  .dark {
+    --background: 220 20% 8%;
+    --foreground: 220 10% 90%;
+
+    --card: 220 18% 12%;
+    --card-foreground: 220 10% 90%;
+
+    --popover: 220 18% 12%;
+    --popover-foreground: 220 10% 90%;
+
+    --primary: 220 55% 55%;
+    --primary-foreground: 220 20% 8%;
+
+    --secondary: 220 15% 18%;
+    --secondary-foreground: 220 10% 85%;
+
+    --muted: 220 15% 16%;
+    --muted-foreground: 220 10% 55%;
+
+    --accent: 38 70% 50%;
+    --accent-foreground: 220 20% 8%;
+
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 15% 20%;
+    --input: 220 15% 20%;
+    --ring: 220 55% 55%;
+
+    --surface-warm: 220 15% 10%;
+    --surface-cool: 220 18% 10%;
+
+    --shadow-sm: 0 1px 3px 0 hsl(0 0% 0% / 0.2);
+    --shadow-md: 0 4px 16px -2px hsl(0 0% 0% / 0.3);
+    --shadow-lg: 0 12px 40px -8px hsl(0 0% 0% / 0.4);
+    --shadow-phone: 0 25px 60px -12px hsl(0 0% 0% / 0.5);
+
+    --sidebar-background: 220 18% 10%;
+    --sidebar-foreground: 220 10% 80%;
+    --sidebar-primary: 220 55% 55%;
+    --sidebar-primary-foreground: 220 20% 8%;
+    --sidebar-accent: 220 15% 18%;
+    --sidebar-accent-foreground: 220 10% 85%;
+    --sidebar-border: 220 15% 18%;
+    --sidebar-ring: 220 55% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html, body {
+    @apply bg-background text-foreground;
+    font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
+/* Phone preview - 方形带轻微圆角，无刘海 */
+.phone-preview {
+  width: 375px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: var(--shadow-phone);
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.phone-preview-inner {
+  height: auto;
+}
+
+/* Progress slider */
+.progress-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: currentColor;
+  cursor: pointer;
+}
+
+/* Sortable */
+.sortable-ghost {
+  opacity: 0.4;
+  background: hsl(var(--secondary));
+}
+.sortable-drag {
+  opacity: 0.85;
+  background: white;
+  box-shadow: var(--shadow-md);
+}
+
+/* Custom scrollbar for editor */
+.editor-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.editor-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.editor-scroll::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 3px;
+}
+.editor-scroll::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.3);
+}
+
+/* Section collapse animation */
+.section-content-enter {
+  animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; max-height: 0; }
+  to { opacity: 1; max-height: 1000px; }
+}

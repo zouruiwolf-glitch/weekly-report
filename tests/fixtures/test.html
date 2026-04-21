@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公文层级识别测试</title>
+  <style>
+    body {
+      font-family: 'Microsoft YaHei', sans-serif;
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+      border-bottom: 2px solid #4CAF50;
+      padding-bottom: 10px;
+    }
+    .test-case {
+      margin: 20px 0;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background: #fafafa;
+    }
+    .test-case h3 {
+      margin-top: 0;
+      color: #4CAF50;
+    }
+    .input-text {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-family: monospace;
+      margin: 10px 0;
+    }
+    .result {
+      padding: 10px;
+      border-radius: 4px;
+      margin-top: 10px;
+    }
+    .success {
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      color: #155724;
+    }
+    .error {
+      background: #f8d7da;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+    }
+    .info {
+      background: #d1ecf1;
+      border: 1px solid #bee5eb;
+      color: #0c5460;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .stats {
+      background: #fff3cd;
+      border: 1px solid #ffeeba;
+      padding: 15px;
+      border-radius: 4px;
+      margin: 20px 0;
+    }
+    .stats h3 {
+      margin-top: 0;
+      color: #856404;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background: #4CAF50;
+      color: white;
+    }
+    .highlight {
+      background: #fff;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📋 公文层级识别测试工具</h1>
+
+    <div class="stats">
+      <h3>测试统计</h3>
+      <div id="statsContent">
+        <p>点击"运行所有测试"按钮开始测试...</p>
+      </div>
+    </div>
+
+    <div>
+      <button onclick="runAllTests()">🚀 运行所有测试</button>
+      <button onclick="testCustomInput()">📝 测试自定义输入</button>
+    </div>
+
+    <div id="testResults"></div>
+
+    <div class="test-case">
+      <h3>自定义测试</h3>
+      <textarea id="customInput" class="input-text" rows="5" placeholder="输入要测试的文本..."></textarea>
+      <button onclick="testCustomInput()">测试</button>
+      <div id="customResult"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    // 复制改进后的识别逻辑
+    const REGEX_PATTERNS = {
+      level1: /^([一二三四五六七八九十百]+)[、,，.．·:：\s]+/,
+      level2: /^[(（\[〔【{｝｛]\s*([一二三四五六七八九十百]+)\s*[)）\]〕】}｝｛]/,
+      level3: /^(\d+)[\.．、,，:：·\s]+([^\d\r\n].*|$)/,
+      level4: /^[(（\[〔【{]\s*(\d+)\s*[)）\]〕】}]/,
+      circle: /^([①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳])/,
+      letter: /^([a-zA-Z])[\.\s、,，:：]+/,
+      letterParen: /^[(（\[〔【]\s*([a-zA-Z])\s*[)）\]〕】]/,
+      chapter: /^第([一二三四五六七八九十百\d]+)[章节条款]/,
+    };
+
+    const detectNumbering = (text) => {
+      const trimmed = text.trim();
+      const matches = [];
+
+      const level1Match = trimmed.match(REGEX_PATTERNS.level1);
+      if (level1Match) {
+        matches.push({ type: 'level1', level: 1, prefix: level1Match[0], numeral: level1Match[1] });
+      }
+
+      const level2Match = trimmed.match(REGEX_PATTERNS.level2);
+      if (level2Match) {
+        matches.push({ type: 'level2', level: 2, prefix: level2Match[0], numeral: level2Match[1] });
+      }
+
+      const level3Match = trimmed.match(REGEX_PATTERNS.level3);
+      if (level3Match) {
+        matches.push({ type: 'level3', level: 3, prefix: level3Match[1] + '.', numeral: level3Match[1] });
+      }
+
+      const level4Match = trimmed.match(REGEX_PATTERNS.level4);
+      if (level4Match) {
+        matches.push({ type: 'level4', level: 4, prefix: level4Match[0], numeral: level4Match[1] });
+      }
+
+      const circleMatch = trimmed.match(REGEX_PATTERNS.circle);
+      if (circleMatch) {
+        matches.push({ type: 'circle', level: 3, prefix: circleMatch[0], numeral: circleMatch[1] });
+      }
+
+      const chapterMatch = trimmed.match(REGEX_PATTERNS.chapter);
+      if (chapterMatch) {
+        matches.push({ type: 'chapter', level: 1, prefix: chapterMatch[0], numeral: chapterMatch[1] });
+      }
+
+      if (matches.length === 0) return null;
+      if (matches.length === 1) return matches[0];
+
+      matches.sort((a, b) => {
+        const lenDiff = b.prefix.length - a.prefix.length;
+        if (lenDiff !== 0) return lenDiff;
+        return a.level - b.level;
+      });
+
+      return matches[0];
+    };
+
+    // 测试用例
+    const testCases = [
+      {
+        name: '标准格式测试',
+        tests: [
+          { input: '一、重点工作', expected: { level: 1, type: 'level1' } },
+          { input: '(一)市民云建设', expected: { level: 2, type: 'level2' } },
+          { input: '1.完成私有云部署', expected: { level: 3, type: 'level3' } },
+          { input: '(1)服务器配置', expected: { level: 4, type: 'level4' } },
+        ]
+      },
+      {
+        name: '分隔符变体测试',
+        tests: [
+          { input: '一.重点工作', expected: { level: 1, type: 'level1' } },
+          { input: '一,重点工作', expected: { level: 1, type: 'level1' } },
+          { input: '一 重点工作', expected: { level: 1, type: 'level1' } },
+          { input: '一:重点工作', expected: { level: 1, type: 'level1' } },
+          { input: '1．完成部署', expected: { level: 3, type: 'level3' } },
+          { input: '1、完成部署', expected: { level: 3, type: 'level3' } },
+          { input: '1,完成部署', expected: { level: 3, type: 'level3' } },
+          { input: '1:完成部署', expected: { level: 3, type: 'level3' } },
+        ]
+      },
+      {
+        name: '括号变体测试',
+        tests: [
+          { input: '(一)市民云', expected: { level: 2, type: 'level2' } },
+          { input: '（一）市民云', expected: { level: 2, type: 'level2' } },
+          { input: '〔一〕市民云', expected: { level: 2, type: 'level2' } },
+          { input: '【一】市民云', expected: { level: 2, type: 'level2' } },
+          { input: '[1]服务器', expected: { level: 4, type: 'level4' } },
+          { input: '〔1〕服务器', expected: { level: 4, type: 'level4' } },
+          { input: '【1】服务器', expected: { level: 4, type: 'level4' } },
+        ]
+      },
+      {
+        name: '空格不一致测试',
+        tests: [
+          { input: '一、重点工作', expected: { level: 1, type: 'level1' } },
+          { input: '一、 重点工作', expected: { level: 1, type: 'level1' } },
+          { input: '一、  重点工作', expected: { level: 1, type: 'level1' } },
+          { input: '(一)市民云', expected: { level: 2, type: 'level2' } },
+          { input: '( 一 )市民云', expected: { level: 2, type: 'level2' } },
+          { input: '(  一  )市民云', expected: { level: 2, type: 'level2' } },
+        ]
+      },
+      {
+        name: '复杂数字测试',
+        tests: [
+          { input: '十一、重点项目', expected: { level: 1, type: 'level1' } },
+          { input: '二十、年度总结', expected: { level: 1, type: 'level1' } },
+          { input: '一百、特殊标记', expected: { level: 1, type: 'level1' } },
+        ]
+      },
+      {
+        name: '章节格式测试',
+        tests: [
+          { input: '第一章 总则', expected: { level: 1, type: 'chapter' } },
+          { input: '第二章 组织架构', expected: { level: 1, type: 'chapter' } },
+          { input: '第十节 附录', expected: { level: 1, type: 'chapter' } },
+        ]
+      },
+      {
+        name: '圆圈数字测试',
+        tests: [
+          { input: '①重点项目', expected: { level: 3, type: 'circle' } },
+          { input: '②次要项目', expected: { level: 3, type: 'circle' } },
+          { input: '③其他项目', expected: { level: 3, type: 'circle' } },
+        ]
+      },
+      {
+        name: '不应识别为标题的文本',
+        tests: [
+          { input: '这是一个普通的句子。', expected: null },
+          { input: '根据上级要求...', expected: null },
+          { input: '随着业务发展...', expected: null },
+          { input: '2024年工作总结', expected: null },
+        ]
+      },
+    ];
+
+    let passCount = 0;
+    let failCount = 0;
+
+    window.runAllTests = function() {
+      passCount = 0;
+      failCount = 0;
+      const resultsDiv = document.getElementById('testResults');
+      resultsDiv.innerHTML = '';
+
+      testCases.forEach(testCase => {
+        const testCaseDiv = document.createElement('div');
+        testCaseDiv.className = 'test-case';
+
+        let html = `<h3>${testCase.name}</h3>`;
+        html += '<table><thead><tr><th>输入</th><th>期望</th><th>实际</th><th>结果</th></tr></thead><tbody>';
+
+        testCase.tests.forEach(test => {
+          const result = detectNumbering(test.input);
+          const passed = (result === null && test.expected === null) ||
+                        (result !== null && test.expected !== null &&
+                         result.level === test.expected.level &&
+                         result.type === test.expected.type);
+
+          if (passed) passCount++;
+          else failCount++;
+
+          const resultClass = passed ? 'success' : 'error';
+          const resultText = passed ? '✓ 通过' : '✗ 失败';
+
+          html += `<tr>
+            <td><span class="highlight">${test.input}</span></td>
+            <td>${test.expected ? `层级${test.expected.level} (${test.expected.type})` : '无'}</td>
+            <td>${result ? `层级${result.level} (${result.type})` : '无'}</td>
+            <td class="${resultClass}">${resultText}</td>
+          </tr>`;
+        });
+
+        html += '</tbody></table>';
+        testCaseDiv.innerHTML = html;
+        resultsDiv.appendChild(testCaseDiv);
+      });
+
+      updateStats();
+    };
+
+    window.testCustomInput = function() {
+      const input = document.getElementById('customInput').value;
+      const result = detectNumbering(input);
+      const resultDiv = document.getElementById('customResult');
+
+      if (result) {
+        resultDiv.innerHTML = `<div class="result success">
+          <strong>识别结果:</strong><br>
+          层级: ${result.level}<br>
+          类型: ${result.type}<br>
+          序号: ${result.numeral}<br>
+          前缀: <span class="highlight">${result.prefix}</span>
+        </div>`;
+      } else {
+        resultDiv.innerHTML = `<div class="result info">
+          <strong>未识别到序号</strong><br>
+          该文本不符合公文标题格式
+        </div>`;
+      }
+    };
+
+    function updateStats() {
+      const total = passCount + failCount;
+      const passRate = total > 0 ? ((passCount / total) * 100).toFixed(1) : 0;
+
+      document.getElementById('statsContent').innerHTML = `
+        <p><strong>总计:</strong> ${total} 个测试</p>
+        <p><strong class="success">通过:</strong> ${passCount} 个</p>
+        <p><strong class="error">失败:</strong> ${failCount} 个</p>
+        <p><strong>通过率:</strong> ${passRate}%</p>
+      `;
+    }
+  </script>
+</body>
+</html>
