@@ -32,33 +32,37 @@ const Navbar = ({ activeTab, onTabChange, wordCount = 0, sectionCount = 0 }: Nav
   }, [dark]);
 
   return (
-    <nav className="bg-card border-b border-border sticky top-0 z-50 shadow-soft">
-      <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex items-center flex-shrink-0">
-            <div className="flex-shrink-0 flex items-center gap-3">
-              <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center shadow-soft">
-                <FileText className="w-5 h-5 text-primary-foreground" />
+    <nav
+      className="sticky top-0 z-50 border-b border-black/10 text-white"
+      style={{ background: 'var(--gradient-primary)', boxShadow: '0 12px 24px -18px rgba(15, 23, 42, 0.6)' }}
+    >
+      <div className="max-w-full mx-auto px-4 sm:px-5 lg:px-6">
+        <div className="flex min-h-[58px] flex-wrap items-center gap-3 py-2">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/16 ring-1 ring-white/20 backdrop-blur">
+              <FileText className="w-5 h-5 text-white" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="truncate text-[17px] font-semibold tracking-[0.08em] text-white">AI 政务周报系统</h1>
+                <span className="rounded-full bg-white/16 px-2 py-0.5 text-[10px] font-semibold text-white/92 ring-1 ring-white/20">
+                  v2.5
+                </span>
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-lg font-bold text-foreground tracking-tight">AI 政务周报系统</h1>
-                  <span className="text-[10px] px-1.5 py-0.5 bg-primary/10 text-primary rounded font-medium">v1.0</span>
-                </div>
-                <p className="text-[11px] text-muted-foreground">龙岗区政务周报智能生成与管理平台</p>
-              </div>
+              <p className="truncate text-[11px] text-white/78">左侧编辑填报，右侧实时预览与导出</p>
             </div>
           </div>
-          <div className="flex items-center justify-center flex-1">
-            <div className="flex space-x-1">
+
+          <div className="flex min-w-0 flex-1 items-center justify-center">
+            <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-white/10 p-1 ring-1 ring-white/12 backdrop-blur-sm">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => onTabChange(tab.id)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 ${
+                  className={`flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-medium transition-all duration-200 ${
                     activeTab === tab.id
-                      ? 'bg-primary text-primary-foreground shadow-soft'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-white/78 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <tab.Icon className="w-4 h-4" />
@@ -67,17 +71,17 @@ const Navbar = ({ activeTab, onTabChange, wordCount = 0, sectionCount = 0 }: Nav
               ))}
             </div>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="ml-auto flex items-center gap-2">
             {activeTab === 'editor' && (
-              <div className="flex items-center gap-3 text-xs text-muted-foreground border-r border-border pr-4">
+              <div className="hidden items-center gap-2 rounded-xl bg-white/10 px-3 py-1.5 text-xs text-white/85 ring-1 ring-white/12 md:flex">
                 <span>{sectionCount} 个板块</span>
-                <span>·</span>
+                <span className="text-white/45">|</span>
                 <span>{wordCount} 字</span>
               </div>
             )}
             <button
               onClick={() => setDark(!dark)}
-              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white/82 ring-1 ring-white/12 transition hover:bg-white/16 hover:text-white"
               title={dark ? '切换亮色模式' : '切换暗色模式'}
             >
               {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -85,7 +89,7 @@ const Navbar = ({ activeTab, onTabChange, wordCount = 0, sectionCount = 0 }: Nav
             <Dialog open={aboutOpen} onOpenChange={setAboutOpen}>
               <DialogTrigger asChild>
                 <button
-                  className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition flex items-center gap-1 text-sm"
+                  className="flex items-center gap-1 rounded-xl bg-white/10 px-3 py-2 text-sm text-white/82 ring-1 ring-white/12 transition hover:bg-white/16 hover:text-white"
                   title="关于"
                 >
                   <Info className="w-4 h-4" />

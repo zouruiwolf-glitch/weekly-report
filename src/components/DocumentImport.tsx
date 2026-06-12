@@ -24,6 +24,8 @@ interface TextBlock {
   hasNumbering: boolean;
   numbering: NumberingInfo | null;
   confidence: number;
+  hasProgress?: boolean;
+  progress?: number;
   isVirtual?: boolean;
   note?: string;
 }
@@ -1039,24 +1041,25 @@ const DocumentImport = ({ onImportComplete }: DocumentImportProps) => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-8 animate-fade-in">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-foreground">文档导入</h2>
-        <p className="text-muted-foreground mt-1">支持 Word (.docx) 及纯文本 (.txt) 格式，智能识别四级结构</p>
+    <div className="max-w-4xl mx-auto px-6 py-8 animate-fade-in">
+      <div className="tool-surface mb-6 bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(247,250,252,0.98))] px-6 py-5">
+        <div className="tool-section-title">文档导入</div>
+        <p className="mt-1 text-sm text-muted-foreground">支持 Word (.docx) 及纯文本 (.txt) 格式，自动识别四级结构并回填到编辑器。</p>
       </div>
 
-      <div className="bg-card rounded-2xl shadow-card p-8">
+      <div className="tool-surface p-8">
         <div
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={`rounded-xl p-12 text-center border-2 border-dashed transition-all duration-300 ${
+          className={`rounded-[24px] p-12 text-center border-2 border-dashed transition-all duration-300 ${
             isDragging
               ? 'border-primary bg-secondary'
-              : 'border-border hover:border-primary/40'
+              : 'border-primary/25 bg-[rgba(245,249,255,0.78)] hover:border-primary/40'
           }`}
         >
-          <div className="w-20 h-20 bg-secondary rounded-2xl flex items-center justify-center mx-auto mb-5">
+          <div className="w-20 h-20 rounded-[22px] flex items-center justify-center mx-auto mb-5 border border-primary/10"
+            style={{ background: 'linear-gradient(180deg, rgba(219,234,254,0.95), rgba(239,246,255,1))' }}>
             {isParsing ? (
               <Loader2 className="w-8 h-8 text-primary animate-spin" />
             ) : (
@@ -1103,7 +1106,8 @@ const DocumentImport = ({ onImportComplete }: DocumentImportProps) => {
           {!isParsing && !selectedFile && (
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="bg-primary text-primary-foreground px-8 py-2.5 rounded-lg hover:opacity-90 transition font-medium shadow-soft"
+              className="rounded-xl px-8 py-2.5 font-medium text-white shadow-sm transition hover:opacity-90"
+              style={{ background: 'var(--gradient-primary)' }}
             >
               选择文件
             </button>
@@ -1111,20 +1115,20 @@ const DocumentImport = ({ onImportComplete }: DocumentImportProps) => {
         </div>
 
         {parseError && (
-          <div className="mt-4 p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
+          <div className="mt-4 rounded-2xl border border-destructive/20 bg-destructive/10 p-4">
             <p className="text-sm text-destructive">{parseError}</p>
           </div>
         )}
 
         {parseStats && (
-          <div className="mt-4 p-4 bg-primary/10 border border-primary/20 rounded-lg">
+          <div className="mt-4 rounded-2xl border border-primary/20 bg-primary/10 p-4">
             <p className="text-sm text-primary">
               识别完成：共 {parseStats.total} 个段落，成功识别 {parseStats.recognized} 个层级标题
             </p>
           </div>
         )}
 
-        <div className="mt-6 p-4 bg-muted/50 rounded-lg">
+        <div className="mt-6 rounded-2xl border border-border bg-[rgba(248,250,252,0.9)] p-4">
           <h4 className="text-sm font-medium text-foreground mb-2">智能识别规则（GB/T 9704-2012）</h4>
           <p className="text-xs text-muted-foreground leading-relaxed">
             • <strong>一级标题</strong>：中文数字 + 顿号（一、二、三、）<br/>

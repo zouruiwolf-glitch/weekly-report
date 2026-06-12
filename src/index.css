@@ -6,35 +6,35 @@
 
 @layer base {
   :root {
-    --background: 40 20% 98%;
-    --foreground: 220 25% 12%;
+    --background: 210 24% 94%;
+    --foreground: 218 38% 16%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 25% 12%;
+    --card-foreground: 218 38% 16%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 25% 12%;
+    --popover-foreground: 218 38% 16%;
 
-    --primary: 220 60% 25%;
-    --primary-foreground: 40 30% 96%;
+    --primary: 217 67% 42%;
+    --primary-foreground: 210 40% 98%;
 
-    --secondary: 38 55% 92%;
-    --secondary-foreground: 220 25% 12%;
+    --secondary: 213 62% 95%;
+    --secondary-foreground: 218 38% 16%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 10% 46%;
+    --muted: 210 28% 97%;
+    --muted-foreground: 216 15% 44%;
 
-    --accent: 38 80% 55%;
-    --accent-foreground: 220 25% 12%;
+    --accent: 24 95% 58%;
+    --accent-foreground: 210 40% 98%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 90%;
-    --input: 220 13% 90%;
-    --ring: 220 60% 25%;
+    --border: 214 23% 86%;
+    --input: 214 23% 86%;
+    --ring: 217 67% 42%;
 
-    --radius: 0.625rem;
+    --radius: 0.75rem;
 
     /* Gov template colors */
     --gov-blue: 220 100% 56%;
@@ -44,27 +44,31 @@
     --gov-purple: 244 82% 67%;
 
     /* Surface layers */
-    --surface-warm: 38 30% 97%;
-    --surface-cool: 220 20% 97%;
+    --surface-warm: 34 100% 98%;
+    --surface-cool: 212 32% 95%;
+    --surface-panel: 210 40% 98%;
+    --paper: 0 0% 100%;
 
     /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(220 60% 25%), hsl(220 55% 38%));
-    --gradient-gold: linear-gradient(135deg, hsl(38 80% 55%), hsl(30 85% 48%));
+    --gradient-primary: linear-gradient(135deg, #163d7a 0%, #2563eb 55%, #3b82f6 100%);
+    --gradient-gold: linear-gradient(135deg, #ff8b37 0%, #f97316 100%);
+    --gradient-green: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    --gradient-purple: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 100%);
 
     /* Shadows */
-    --shadow-sm: 0 1px 3px 0 hsl(220 25% 12% / 0.06), 0 1px 2px -1px hsl(220 25% 12% / 0.06);
-    --shadow-md: 0 4px 16px -2px hsl(220 25% 12% / 0.08), 0 2px 6px -2px hsl(220 25% 12% / 0.04);
-    --shadow-lg: 0 12px 40px -8px hsl(220 25% 12% / 0.12);
-    --shadow-phone: 0 25px 60px -12px hsl(220 25% 12% / 0.25);
+    --shadow-sm: 0 1px 2px hsl(215 45% 20% / 0.05), 0 1px 1px hsl(215 45% 20% / 0.03);
+    --shadow-md: 0 8px 24px -12px hsl(215 45% 20% / 0.16), 0 6px 14px -10px hsl(215 45% 20% / 0.1);
+    --shadow-lg: 0 18px 42px -22px hsl(215 45% 20% / 0.2), 0 14px 24px -18px hsl(215 45% 20% / 0.12);
+    --shadow-phone: 0 28px 54px -26px hsl(215 45% 20% / 0.35), 0 18px 26px -20px hsl(215 45% 20% / 0.18);
 
-    --sidebar-background: 220 20% 97%;
-    --sidebar-foreground: 220 15% 30%;
-    --sidebar-primary: 220 60% 25%;
-    --sidebar-primary-foreground: 40 30% 96%;
-    --sidebar-accent: 38 55% 92%;
-    --sidebar-accent-foreground: 220 25% 12%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 220 60% 25%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 216 18% 28%;
+    --sidebar-primary: 217 67% 42%;
+    --sidebar-primary-foreground: 210 40% 98%;
+    --sidebar-accent: 213 62% 95%;
+    --sidebar-accent-foreground: 218 38% 16%;
+    --sidebar-border: 214 23% 88%;
+    --sidebar-ring: 217 67% 42%;
   }
 
   .dark {
@@ -99,6 +103,8 @@
     --surface-warm: 220 15% 10%;
     --surface-cool: 220 18% 10%;
 
+    --surface-panel: 220 18% 12%;
+    --paper: 220 18% 12%;
     --shadow-sm: 0 1px 3px 0 hsl(0 0% 0% / 0.2);
     --shadow-md: 0 4px 16px -2px hsl(0 0% 0% / 0.3);
     --shadow-lg: 0 12px 40px -8px hsl(0 0% 0% / 0.4);
@@ -131,13 +137,46 @@
     height: 100%;
     overflow: hidden;
   }
+
+  body {
+    background:
+      radial-gradient(circle at top left, hsl(211 100% 97%) 0%, transparent 30%),
+      linear-gradient(180deg, hsl(210 22% 95%) 0%, hsl(210 24% 93%) 100%);
+  }
 }
 
-/* Phone preview - 方形带轻微圆角，无刘海 */
+@layer components {
+  .tool-surface {
+    @apply bg-card border border-border rounded-2xl;
+    box-shadow: var(--shadow-md);
+  }
+
+  .tool-muted-surface {
+    background: hsl(var(--surface-panel));
+    @apply border border-border rounded-2xl;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .tool-section-title {
+    @apply flex items-center gap-2 text-sm font-semibold text-foreground;
+  }
+
+  .tool-section-title::before {
+    content: '';
+    width: 4px;
+    height: 18px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #2563eb 0%, #60a5fa 100%);
+    flex-shrink: 0;
+  }
+}
+
+/* Phone preview */
 .phone-preview {
   width: 375px;
-  background: white;
-  border-radius: 12px;
+  background: hsl(var(--paper));
+  border: 1px solid hsl(var(--border));
+  border-radius: 18px;
   box-shadow: var(--shadow-phone);
   overflow: hidden;
   position: relative;
@@ -146,6 +185,7 @@
 
 .phone-preview-inner {
   height: auto;
+  background: hsl(var(--paper));
 }
 
 /* Progress slider */

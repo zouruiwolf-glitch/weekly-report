@@ -10,256 +10,238 @@ interface TemplateCenterProps {
   onDeleteTemplate: (id: string) => void;
 }
 
+const cardClass =
+  'overflow-hidden rounded-2xl border bg-card transition-all duration-300 hover:-translate-y-1 hover:shadow-lg';
+
 const TemplateCenter = ({ onSelectTemplate, customTemplates, onCreateTemplate, onDeleteTemplate }: TemplateCenterProps) => {
   const [showModal, setShowModal] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-4 animate-fade-in h-[calc(100vh-80px)] overflow-hidden flex flex-col">
-      <div className="flex justify-between items-center mb-4 shrink-0">
+    <div className="mx-auto flex h-[calc(100vh-72px)] max-w-7xl flex-col overflow-hidden px-4 py-5 animate-fade-in">
+      <div className="tool-surface mb-4 flex shrink-0 items-center justify-between bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(247,250,252,0.98))] px-5 py-4">
         <div>
-          <h2 className="text-xl font-bold text-foreground">模板中心</h2>
-          <p className="text-muted-foreground text-sm">选择或创建适合您部门的周报模板</p>
+          <div className="tool-section-title">模板中心</div>
+          <p className="mt-1 text-sm text-muted-foreground">保留原有模板能力，用更统一的汇报风格组织视觉样式。</p>
         </div>
         <button
           onClick={() => setShowModal(true)}
-          className="bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:opacity-90 transition flex items-center gap-2 shadow-soft font-medium text-sm"
+          className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-white shadow-sm transition"
+          style={{ background: 'var(--gradient-purple)' }}
         >
           <Plus className="w-4 h-4" />
           创建新模板
         </button>
       </div>
 
-      {/* 内容区域 - 可滚动 */}
-      <div className="flex-1 overflow-y-auto pr-2">
-      {/* 板块不同色模板 */}
-      <div className="mb-6">
-        <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-          <Palette className="w-4 h-4 text-pink-500" />
-          <span className="w-1 h-4 bg-gradient-to-b from-pink-400 to-purple-500 rounded-full" />
-          板块不同色
-          <span className="text-xs text-muted-foreground font-normal ml-2">({COLORFUL_TEMPLATES.length}个)</span>
-          <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">每个板块独立配色</span>
-        </h3>
-        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-3">
-          {COLORFUL_TEMPLATES.map((style) => (
-            <div
-              key={style.id}
-              onClick={() => { 
-                setSelectedId(style.id); 
-                onSelectTemplate(
-                  { 
-                    id: style.id, 
-                    name: style.name, 
-                    colors: style.colors, 
-                    bannerGradient: style.bannerGradient 
-                  }, 
-                  null, 
-                  style 
-              ); 
-              }}
-              className={`bg-card rounded-xl overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated border-2 ${
-                selectedId === style.id ? 'border-primary shadow-card' : 'border-transparent shadow-soft'
-              }`}
-            >
+      <div className="flex-1 space-y-5 overflow-y-auto pr-2">
+        <section className="tool-surface p-4">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+            <Palette className="w-4 h-4 text-pink-500" />
+            板块不同色
+            <span className="ml-2 text-xs font-normal text-muted-foreground">({COLORFUL_TEMPLATES.length}个)</span>
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">每个板块独立配色</span>
+          </h3>
+          <div className="grid grid-cols-3 gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
+            {COLORFUL_TEMPLATES.map((style) => (
               <div
-                className="h-16 p-2 flex flex-col justify-between relative overflow-hidden"
-                style={{ background: style.bannerGradient }}
-              >
-                {/* 装饰图案 */}
-                {style.usePatterns && (
-                  <>
-                    <div className="absolute -right-4 -top-4 w-16 h-16 rounded-full opacity-20" style={{ background: 'white' }} />
-                    <div className="absolute -left-2 -bottom-2 w-10 h-10 rounded-full opacity-15" style={{ background: 'white' }} />
-                  </>
-                )}
-                <div className="flex justify-end items-start relative z-10">
-                  {selectedId === style.id && (
-                    <span className="text-white text-xs bg-white/30 rounded-full w-5 h-5 flex items-center justify-center shadow-sm">✓</span>
-                  )}
-                </div>
-                <h3 className="text-white font-bold text-base drop-shadow relative z-10">{style.name}</h3>
-              </div>
-              <div className="p-2">
-                <p className="text-xs text-muted-foreground mb-1 line-clamp-1">{style.description}</p>
-                <div className="flex items-center gap-1">
-                  {style.colors.map((c, i) => (
-                    <div
-                      key={i}
-                      className="w-3.5 h-3.5 rounded-full border border-white shadow-sm"
-                      style={{ background: c }}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 板块同色模板 */}
-      <div className="mb-6">
-        <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-          <Layers className="w-4 h-4 text-blue-500" />
-          <span className="w-1 h-4 bg-gradient-to-b from-blue-400 to-indigo-500 rounded-full" />
-          板块同色
-          <span className="text-xs text-muted-foreground font-normal ml-2">({UNIFORM_TEMPLATES.length}个)</span>
-          <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">统一色系整体协调</span>
-        </h3>
-        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-3">
-          {UNIFORM_TEMPLATES.map((style) => (
-            <div
-              key={style.id}
-              onClick={() => { 
-                setSelectedId(style.id); 
-                onSelectTemplate(
-                  { 
-                    id: style.id, 
-                    name: style.name, 
-                    colors: style.colors, 
-                    bannerGradient: style.bannerGradient 
-                  }, 
-                  null, 
-                  style 
-              ); 
-              }}
-              className={`bg-card rounded-xl overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated border-2 ${
-                selectedId === style.id ? 'border-primary shadow-card' : 'border-transparent shadow-soft'
-              }`}
-            >
-              <div
-                className="h-16 p-2 flex flex-col justify-between relative overflow-hidden"
-                style={{ background: style.bannerGradient }}
-              >
-                {/* 装饰图案 */}
-                {style.usePatterns && (
-                  <>
-                    <div className="absolute -right-4 -top-4 w-16 h-16 rounded-full opacity-20" style={{ background: 'white' }} />
-                    <div className="absolute -left-2 -bottom-2 w-10 h-10 rounded-full opacity-15" style={{ background: 'white' }} />
-                  </>
-                )}
-                <div className="flex justify-end items-start relative z-10">
-                  {selectedId === style.id && (
-                    <span className="text-white text-xs bg-white/30 rounded-full w-5 h-5 flex items-center justify-center shadow-sm">✓</span>
-                  )}
-                </div>
-                <h3 className="text-white font-bold text-base drop-shadow relative z-10">{style.name}</h3>
-              </div>
-              <div className="p-2">
-                <p className="text-xs text-muted-foreground mb-1 line-clamp-1">{style.description}</p>
-                <div className="flex items-center gap-1">
-                  {style.colors.map((c, i) => (
-                    <div
-                      key={i}
-                      className="w-3.5 h-3.5 rounded-full border border-white shadow-sm"
-                      style={{ background: c }}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="mb-6">
-        <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-          <span className="w-1 h-4 bg-primary rounded-full" />
-          预制模板
-          <span className="text-xs text-muted-foreground font-normal ml-2">({COLOR_SCHEMES.length}个)</span>
-        </h3>
-        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-3">
-          {COLOR_SCHEMES.map((scheme) => (
-            <div
-              key={scheme.id}
-              onClick={() => { setSelectedId(scheme.id); onSelectTemplate(scheme); }}
-              className={`bg-card rounded-xl overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated border-2 ${
-                selectedId === scheme.id ? 'border-primary shadow-card' : 'border-transparent shadow-soft'
-              }`}
-            >
-              <div
-                className="h-14 p-2 flex flex-col justify-between"
-                style={{ background: scheme.bannerGradient }}
-              >
-                <div className="flex justify-end items-start">
-                  {selectedId === scheme.id && (
-                    <span className="text-white text-xs bg-white/30 rounded-full w-5 h-5 flex items-center justify-center shadow-sm">✓</span>
-                  )}
-                </div>
-                <h3 className="text-white font-bold text-sm drop-shadow">{scheme.name}</h3>
-              </div>
-              <div className="p-2">
-                <div className="flex items-center gap-1 mb-1">
-                  {scheme.colors.map((c, i) => (
-                    <div key={i} className="w-3.5 h-3.5 rounded-full border border-border/30" style={{ background: c }} />
-                  ))}
-                </div>
-                <p className="text-xs text-muted-foreground">四级板块配色</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="mb-4">
-        <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-          <span className="w-1 h-4 bg-accent rounded-full" />
-          我的模板
-          <span className="text-xs text-muted-foreground font-normal ml-2">({customTemplates.length}个)</span>
-        </h3>
-        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-3">
-          {customTemplates.map((t) => (
-            <div
-              key={t.id}
-              onClick={() => { setSelectedId(t.id); onSelectTemplate(t.scheme, t.bannerImage); }}
-              className={`bg-card rounded-xl overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated relative border-2 ${
-                selectedId === t.id ? 'border-primary shadow-card' : 'border-transparent shadow-soft'
-              }`}
-            >
-              <div
-                className="h-14 p-2 flex flex-col justify-between"
-                style={{
-                  background: t.bannerImage ? `url(${t.bannerImage}) center/cover` : t.scheme.bannerGradient,
+                key={style.id}
+                onClick={() => {
+                  setSelectedId(style.id);
+                  onSelectTemplate(
+                    {
+                      id: style.id,
+                      name: style.name,
+                      colors: style.colors,
+                      bannerGradient: style.bannerGradient,
+                    },
+                    null,
+                    style,
+                  );
                 }}
+                className={`${cardClass} ${selectedId === style.id ? 'border-primary shadow-md ring-2 ring-primary/10' : 'border-border shadow-sm'}`}
               >
-                <div className="flex justify-end items-start">
-                  <button
-                    onClick={(e) => { e.stopPropagation(); onDeleteTemplate(t.id); }}
-                    className="text-white/90 hover:text-white text-[11px] bg-white/20 rounded-full w-5 h-5 flex items-center justify-center"
-                  >
-                    ✕
-                  </button>
+                <div className="relative flex h-16 flex-col justify-between overflow-hidden p-2" style={{ background: style.bannerGradient }}>
+                  {style.usePatterns && (
+                    <>
+                      <div className="absolute -right-4 -top-4 h-16 w-16 rounded-full bg-white opacity-20" />
+                      <div className="absolute -bottom-2 -left-2 h-10 w-10 rounded-full bg-white opacity-15" />
+                    </>
+                  )}
+                  <div className="relative z-10 flex justify-end">
+                    {selectedId === style.id && (
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/30 text-xs text-white shadow-sm">✓</span>
+                    )}
+                  </div>
+                  <h3 className="relative z-10 text-base font-bold text-white drop-shadow">{style.name}</h3>
                 </div>
-                <h3 className="text-white font-bold text-sm drop-shadow">{t.name}</h3>
-              </div>
-              <div className="p-2">
-                <div className="flex items-center gap-1 mb-1">
-                  {t.scheme.colors.map((c, i) => (
-                    <div key={i} className="w-3.5 h-3.5 rounded-full border border-border/30" style={{ background: c }} />
-                  ))}
+                <div className="p-2">
+                  <p className="mb-1 line-clamp-1 text-xs text-muted-foreground">{style.description}</p>
+                  <div className="flex items-center gap-1">
+                    {style.colors.map((color, index) => (
+                      <div key={index} className="h-3.5 w-3.5 rounded-full border border-white shadow-sm" style={{ background: color }} />
+                    ))}
+                  </div>
                 </div>
-                <p className="text-xs text-muted-foreground">{new Date(t.createdAt).toLocaleDateString()}</p>
               </div>
-            </div>
-          ))}
-          <div
-            onClick={() => setShowModal(true)}
-            className="bg-muted rounded-xl border-2 border-dashed border-border flex flex-col items-center justify-center p-4 cursor-pointer hover:border-primary hover:bg-secondary transition-all min-h-[100px]"
-          >
-            <div className="w-8 h-8 bg-border rounded-full flex items-center justify-center mb-1">
-              <Plus className="w-4 h-4 text-muted-foreground" />
-            </div>
-            <h3 className="text-muted-foreground font-medium text-[10px]">创建模板</h3>
+            ))}
           </div>
-        </div>
-      </div>
+        </section>
 
-      {showModal && (
-        <CreateTemplateModal
-          onClose={() => setShowModal(false)}
-          onCreate={onCreateTemplate}
-        />
-      )}
+        <section className="tool-surface p-4">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+            <Layers className="w-4 h-4 text-blue-500" />
+            板块同色
+            <span className="ml-2 text-xs font-normal text-muted-foreground">({UNIFORM_TEMPLATES.length}个)</span>
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">统一色系整体协调</span>
+          </h3>
+          <div className="grid grid-cols-3 gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
+            {UNIFORM_TEMPLATES.map((style) => (
+              <div
+                key={style.id}
+                onClick={() => {
+                  setSelectedId(style.id);
+                  onSelectTemplate(
+                    {
+                      id: style.id,
+                      name: style.name,
+                      colors: style.colors,
+                      bannerGradient: style.bannerGradient,
+                    },
+                    null,
+                    style,
+                  );
+                }}
+                className={`${cardClass} ${selectedId === style.id ? 'border-primary shadow-md ring-2 ring-primary/10' : 'border-border shadow-sm'}`}
+              >
+                <div className="relative flex h-16 flex-col justify-between overflow-hidden p-2" style={{ background: style.bannerGradient }}>
+                  {style.usePatterns && (
+                    <>
+                      <div className="absolute -right-4 -top-4 h-16 w-16 rounded-full bg-white opacity-20" />
+                      <div className="absolute -bottom-2 -left-2 h-10 w-10 rounded-full bg-white opacity-15" />
+                    </>
+                  )}
+                  <div className="relative z-10 flex justify-end">
+                    {selectedId === style.id && (
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/30 text-xs text-white shadow-sm">✓</span>
+                    )}
+                  </div>
+                  <h3 className="relative z-10 text-base font-bold text-white drop-shadow">{style.name}</h3>
+                </div>
+                <div className="p-2">
+                  <p className="mb-1 line-clamp-1 text-xs text-muted-foreground">{style.description}</p>
+                  <div className="flex items-center gap-1">
+                    {style.colors.map((color, index) => (
+                      <div key={index} className="h-3.5 w-3.5 rounded-full border border-white shadow-sm" style={{ background: color }} />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="tool-surface p-4">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+            <Sparkles className="w-4 h-4 text-primary" />
+            预制模板
+            <span className="ml-2 text-xs font-normal text-muted-foreground">({COLOR_SCHEMES.length}个)</span>
+          </h3>
+          <div className="grid grid-cols-3 gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
+            {COLOR_SCHEMES.map((scheme) => (
+              <div
+                key={scheme.id}
+                onClick={() => {
+                  setSelectedId(scheme.id);
+                  onSelectTemplate(scheme);
+                }}
+                className={`${cardClass} ${selectedId === scheme.id ? 'border-primary shadow-md ring-2 ring-primary/10' : 'border-border shadow-sm'}`}
+              >
+                <div className="flex h-14 flex-col justify-between p-2" style={{ background: scheme.bannerGradient }}>
+                  <div className="flex justify-end">
+                    {selectedId === scheme.id && (
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/30 text-xs text-white shadow-sm">✓</span>
+                    )}
+                  </div>
+                  <h3 className="text-sm font-bold text-white drop-shadow">{scheme.name}</h3>
+                </div>
+                <div className="p-2">
+                  <div className="mb-1 flex items-center gap-1">
+                    {scheme.colors.map((color, index) => (
+                      <div key={index} className="h-3.5 w-3.5 rounded-full border border-border/30" style={{ background: color }} />
+                    ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground">四级板块配色</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="tool-surface p-4">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+            <Plus className="w-4 h-4 text-accent" />
+            我的模板
+            <span className="ml-2 text-xs font-normal text-muted-foreground">({customTemplates.length}个)</span>
+          </h3>
+          <div className="grid grid-cols-3 gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
+            {customTemplates.map((template) => (
+              <div
+                key={template.id}
+                onClick={() => {
+                  setSelectedId(template.id);
+                  onSelectTemplate(template.scheme, template.bannerImage);
+                }}
+                className={`${cardClass} ${selectedId === template.id ? 'border-primary shadow-md ring-2 ring-primary/10' : 'border-border shadow-sm'}`}
+              >
+                <div
+                  className="flex h-14 flex-col justify-between p-2"
+                  style={{
+                    background: template.bannerImage ? `url(${template.bannerImage}) center/cover` : template.scheme.bannerGradient,
+                  }}
+                >
+                  <div className="flex justify-end">
+                    <button
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onDeleteTemplate(template.id);
+                      }}
+                      className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-[11px] text-white/90 transition hover:bg-white/30 hover:text-white"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <h3 className="text-sm font-bold text-white drop-shadow">{template.name}</h3>
+                </div>
+                <div className="p-2">
+                  <div className="mb-1 flex items-center gap-1">
+                    {template.scheme.colors.map((color, index) => (
+                      <div key={index} className="h-3.5 w-3.5 rounded-full border border-border/30" style={{ background: color }} />
+                    ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground">{new Date(template.createdAt).toLocaleDateString()}</p>
+                </div>
+              </div>
+            ))}
+
+            <div
+              onClick={() => setShowModal(true)}
+              className="flex min-h-[100px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-primary/35 bg-[rgba(245,249,255,0.82)] p-4 transition-all hover:border-primary hover:bg-secondary"
+            >
+              <div className="mb-1 flex h-8 w-8 items-center justify-center rounded-full bg-border">
+                <Plus className="w-4 h-4 text-muted-foreground" />
+              </div>
+              <h3 className="text-[10px] font-medium text-muted-foreground">创建模板</h3>
+            </div>
+          </div>
+        </section>
+
+        {showModal && (
+          <CreateTemplateModal
+            onClose={() => setShowModal(false)}
+            onCreate={onCreateTemplate}
+          />
+        )}
       </div>
     </div>
   );

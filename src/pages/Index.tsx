@@ -182,7 +182,7 @@ const Index = () => {
       const clone = JSON.parse(JSON.stringify(prev)) as ReportData;
       const section = findSection(clone.sections, id);
       if (section) {
-        (section as Record<string, unknown>)[field] = value;
+        (section as unknown as Record<string, unknown>)[field] = value;
       }
       return clone;
     });
@@ -194,7 +194,7 @@ const Index = () => {
       const section = findSection(clone.sections, id);
       if (section) {
         Object.entries(updates).forEach(([field, value]) => {
-          (section as Record<string, unknown>)[field] = value;
+          (section as unknown as Record<string, unknown>)[field] = value;
         });
       }
       return clone;
@@ -460,7 +460,7 @@ const Index = () => {
       )}
 
       {activeTab === 'editor' && (
-        <div className="flex h-[calc(100vh-64px)] overflow-hidden">
+        <div className="flex h-[calc(100vh-58px)] overflow-hidden bg-[hsl(var(--surface-cool))]">
           <TOCSidebar
             sections={reportData.sections}
             onScrollTo={handleScrollTo}
@@ -468,10 +468,10 @@ const Index = () => {
             onReorder={(newSections) => setReportData(prev => ({ ...prev, sections: newSections }))}
           />
 
-          <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-            <div className="bg-card border-b border-border px-4 py-2.5 flex items-center justify-between flex-shrink-0">
+          <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[rgba(239,244,249,0.88)]">
+            <div className="border-b border-border/80 bg-white/90 px-4 py-3 flex items-center justify-between flex-shrink-0 backdrop-blur-sm">
               <div className="flex items-center gap-3">
-                <span className="text-sm text-muted-foreground">模板风格:</span>
+                <span className="text-sm font-medium text-slate-600">模板风格:</span>
                 <TemplateSelector
                   currentScheme={currentScheme}
                   currentTemplateStyle={currentTemplateStyle}
@@ -504,7 +504,7 @@ const Index = () => {
               />
             </div>
 
-            <div ref={editorRef} className="flex-1 overflow-y-auto editor-scroll p-6 bg-surface-cool">
+            <div ref={editorRef} className="flex-1 overflow-y-auto editor-scroll p-5 md:p-6 bg-[rgba(241,245,249,0.9)]">
               <div className="max-w-3xl mx-auto space-y-4">
                 <ReportHeader
                   reportData={reportData}
@@ -530,7 +530,7 @@ const Index = () => {
 
                 <button
                   onClick={addRootSection}
-                  className="w-full py-4 border-2 border-dashed border-border rounded-xl text-muted-foreground hover:border-primary hover:text-primary transition flex items-center justify-center gap-2"
+                  className="w-full py-4 border border-dashed border-primary/35 rounded-2xl bg-white/75 text-slate-600 hover:border-primary hover:text-primary hover:bg-white transition flex items-center justify-center gap-2 shadow-sm"
                 >
                   <Plus className="w-4 h-4" />添加一级板块
                 </button>
@@ -589,7 +589,7 @@ function TemplateSelector({
           if (scheme) onChange(scheme, null);
         }
       }}
-      className="text-sm border border-input rounded-md px-2 py-1 bg-card text-foreground focus:ring-2 focus:ring-primary/20"
+      className="min-w-[180px] rounded-xl border border-border bg-white px-3 py-2 text-sm text-foreground shadow-sm focus:ring-2 focus:ring-primary/20"
     >
       <optgroup label="板块不同色">
         {COLORFUL_TEMPLATES.map((t) => (
@@ -629,11 +629,11 @@ function EditorToolbar({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <div className="flex items-center gap-1 mr-2 border-r border-border pr-2">
+      <div className="flex items-center gap-1 rounded-xl border border-border bg-white/80 p-1 shadow-sm">
         <button
           onClick={onUndo}
           disabled={!canUndo}
-          className="px-2 py-1 text-xs bg-muted text-foreground rounded hover:bg-secondary transition flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-2.5 py-1.5 text-xs bg-slate-50 text-foreground rounded-lg hover:bg-secondary transition flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
           title="撤销 (Ctrl+Z)"
         >
           <Undo className="w-3 h-3" />撤销
@@ -641,36 +641,37 @@ function EditorToolbar({
         <button
           onClick={onRedo}
           disabled={!canRedo}
-          className="px-2 py-1 text-xs bg-muted text-foreground rounded hover:bg-secondary transition flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-2.5 py-1.5 text-xs bg-slate-50 text-foreground rounded-lg hover:bg-secondary transition flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
           title="重做 (Ctrl+Y)"
         >
           <Redo className="w-3 h-3" />重做
         </button>
       </div>
-      <div className="flex items-center gap-1 mr-2">
-        <span className="text-sm text-muted-foreground">序号:</span>
+      <div className="flex items-center gap-1 rounded-xl border border-border bg-white/80 p-1 shadow-sm">
+        <span className="px-2 text-sm text-muted-foreground">序号</span>
         <button
           onClick={() => onTogglePrefix(true)}
-          className="px-2 py-1 text-xs bg-secondary text-primary rounded hover:bg-secondary/80 transition flex items-center gap-1"
+          className="px-2.5 py-1.5 text-xs bg-secondary text-primary rounded-lg hover:bg-secondary/80 transition flex items-center gap-1"
         >
           <Hash className="w-3 h-3" />开
         </button>
         <button
           onClick={() => onTogglePrefix(false)}
-          className="px-2 py-1 text-xs bg-muted text-muted-foreground rounded hover:bg-muted/80 transition flex items-center gap-1"
+          className="px-2.5 py-1.5 text-xs bg-slate-50 text-muted-foreground rounded-lg hover:bg-muted/80 transition flex items-center gap-1"
         >
           <Hash className="w-3 h-3" />关
         </button>
       </div>
       <button
         onClick={onReset}
-        className="px-3 py-1.5 text-sm border border-border rounded-lg hover:bg-muted transition text-muted-foreground flex items-center gap-1.5"
+        className="px-3.5 py-2 text-sm border border-border rounded-xl bg-white text-muted-foreground hover:bg-muted transition flex items-center gap-1.5 shadow-sm"
       >
         <RotateCcw className="w-3.5 h-3.5" />重置
       </button>
       <button
         onClick={onSave}
-        className="px-3 py-1.5 text-sm bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition flex items-center gap-1.5 shadow-soft"
+        className="px-3.5 py-2 text-sm text-white rounded-xl transition flex items-center gap-1.5 shadow-sm"
+        style={{ background: 'var(--gradient-green)' }}
       >
         <Save className="w-3.5 h-3.5" />保存
       </button>
@@ -686,35 +687,42 @@ function ReportHeader({
   onChange: (data: ReportData | ((prev: ReportData) => ReportData)) => void;
 }) {
   return (
-    <div className="bg-card rounded-xl shadow-soft p-5">
+    <div className="tool-surface p-5 md:p-6 bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(249,251,253,0.98))]">
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <div>
+          <div className="tool-section-title">报告标题设置</div>
+          <p className="mt-1 text-xs text-muted-foreground">标题、部门和时间范围会同步到右侧预览与导出结果。</p>
+        </div>
+        <span className="rounded-full bg-secondary px-3 py-1 text-[11px] font-medium text-primary">表头信息</span>
+      </div>
       <div className="mb-3">
-        <label className="block text-xs font-medium text-muted-foreground mb-1">
+        <label className="block text-xs font-medium text-muted-foreground mb-1.5">
           周报标题 <span className="text-destructive">*</span>
         </label>
         <input
           type="text"
           value={reportData.title}
           onChange={(e) => onChange((p) => ({ ...p, title: e.target.value }))}
-          className="w-full px-3 py-2 text-lg font-bold border border-input rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card text-foreground transition"
+          className="w-full rounded-2xl border border-border bg-white px-4 py-3 text-lg font-bold text-foreground shadow-sm transition focus:border-primary focus:ring-2 focus:ring-primary/20"
         />
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
-          <label className="block text-xs font-medium text-muted-foreground mb-1">部门名称</label>
+          <label className="block text-xs font-medium text-muted-foreground mb-1.5">部门名称</label>
           <input
             type="text"
             value={reportData.department}
             onChange={(e) => onChange((p) => ({ ...p, department: e.target.value }))}
-            className="w-full px-3 py-2 border border-input rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card text-foreground transition text-sm"
+            className="w-full rounded-2xl border border-border bg-white px-4 py-3 text-sm text-foreground shadow-sm transition focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-muted-foreground mb-1">时间范围</label>
+          <label className="block text-xs font-medium text-muted-foreground mb-1.5">时间范围</label>
           <input
             type="text"
             value={reportData.period}
             onChange={(e) => onChange((p) => ({ ...p, period: e.target.value }))}
-            className="w-full px-3 py-2 border border-input rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card text-foreground transition text-sm"
+            className="w-full rounded-2xl border border-border bg-white px-4 py-3 text-sm text-foreground shadow-sm transition focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
       </div>
@@ -740,14 +748,15 @@ function PreviewPanel({
   onExportPDF: () => void;
 }) {
   return (
-    <div className="w-[420px] bg-muted border-l border-border flex flex-col flex-shrink-0 overflow-hidden">
-      <div className="bg-card border-b border-border px-4 py-3 flex items-center justify-between flex-shrink-0">
+    <div className="w-[430px] border-l border-border/70 bg-[linear-gradient(180deg,rgba(232,238,245,0.9),rgba(240,244,248,0.95))] flex flex-col flex-shrink-0 overflow-hidden">
+      <div className="border-b border-border/70 bg-white/85 px-4 py-3 flex items-center justify-between flex-shrink-0 backdrop-blur-sm">
         <h3 className="font-semibold text-foreground text-sm flex items-center gap-2">
-          <span className="text-muted-foreground">📱</span>实时预览
+          <span className="text-muted-foreground">📄</span>预览纸张
         </h3>
+        <span className="rounded-full bg-secondary px-3 py-1 text-[11px] font-medium text-primary">导出预览</span>
       </div>
-      <div ref={previewRef} className="flex-1 overflow-y-auto editor-scroll flex justify-center">
-        <div className="p-5">
+      <div ref={previewRef} className="flex-1 overflow-y-auto editor-scroll px-5 py-6">
+        <div className="mx-auto rounded-[28px] border border-slate-200/80 bg-white/70 p-4 shadow-[0_24px_40px_-30px_rgba(15,23,42,0.45)] backdrop-blur-sm">
           <PhonePreview
             reportData={reportData}
             scheme={scheme}
@@ -756,17 +765,19 @@ function PreviewPanel({
           />
         </div>
       </div>
-      <div className="bg-card border-t border-border p-4 flex-shrink-0">
+      <div className="border-t border-border/70 bg-white/88 p-4 flex-shrink-0 backdrop-blur-sm">
         <div className="grid grid-cols-2 gap-3">
           <button
             onClick={onExportPNG}
-            className="py-2.5 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition text-sm font-medium flex items-center justify-center gap-1.5 shadow-soft"
+            className="py-2.5 text-white rounded-xl transition text-sm font-medium flex items-center justify-center gap-1.5 shadow-sm"
+            style={{ background: 'var(--gradient-green)' }}
           >
             <Image className="w-4 h-4" />导出 PNG
           </button>
           <button
             onClick={onExportPDF}
-            className="py-2.5 bg-destructive text-destructive-foreground rounded-lg hover:opacity-90 transition text-sm font-medium flex items-center justify-center gap-1.5 shadow-soft"
+            className="py-2.5 text-white rounded-xl transition text-sm font-medium flex items-center justify-center gap-1.5 shadow-sm"
+            style={{ background: 'var(--gradient-gold)' }}
           >
             <FileText className="w-4 h-4" />导出 PDF
           </button>
@@ -778,7 +789,7 @@ function PreviewPanel({
 
 function Footer() {
   return (
-    <footer className="w-full py-4 px-4 text-center text-xs text-muted-foreground border-t border-border bg-background mt-8">
+    <footer className="w-full py-4 px-4 text-center text-xs text-muted-foreground border-t border-border/70 bg-white/70 backdrop-blur-sm">
       <span>© 2026 龙岗区政数服务和数据管理局</span>
       <span className="mx-2">·</span>
       <span className="text-muted-foreground/70">v2.5</span>

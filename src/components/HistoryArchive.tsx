@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { ReportData, ColorScheme, COLOR_SCHEMES } from '@/lib/report-types';
-import { Calendar, FileText, Trash2, Download, RotateCcw, Eye, Upload } from 'lucide-react';
+import { Calendar, FileText, Trash2, Download, RotateCcw, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface HistoryItem {
@@ -152,15 +152,16 @@ const HistoryArchive = ({ onLoadReport }: HistoryArchiveProps) => {
         accept=".json"
         className="hidden"
       />
-      <div className="mb-6 flex items-center justify-between">
+      <div className="tool-surface mb-6 flex items-center justify-between bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(247,250,252,0.98))] px-5 py-4">
         <div>
-          <h2 className="text-2xl font-bold text-foreground">历史任务库</h2>
-          <p className="text-muted-foreground mt-1">查看、复用历史周报</p>
+          <div className="tool-section-title">历史任务库</div>
+          <p className="mt-1 text-sm text-muted-foreground">查看、复用和导入历史周报记录。</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={handleImportClick}
-            className="px-4 py-2 text-sm text-primary hover:bg-primary/10 rounded-lg transition flex items-center gap-2"
+            className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm text-white shadow-sm transition hover:opacity-90"
+            style={{ background: 'var(--gradient-purple)' }}
           >
             <Upload className="w-4 h-4" />
             导入 JSON
@@ -168,7 +169,7 @@ const HistoryArchive = ({ onLoadReport }: HistoryArchiveProps) => {
           {history.length > 0 && (
             <button
               onClick={handleClearAll}
-              className="px-4 py-2 text-sm text-destructive hover:bg-destructive/10 rounded-lg transition flex items-center gap-2"
+              className="flex items-center gap-2 rounded-xl border border-destructive/20 bg-white px-4 py-2 text-sm text-destructive transition hover:bg-destructive/5"
             >
               <Trash2 className="w-4 h-4" />
               清空全部
@@ -178,7 +179,7 @@ const HistoryArchive = ({ onLoadReport }: HistoryArchiveProps) => {
       </div>
 
       {history.length === 0 ? (
-        <div className="bg-card rounded-2xl shadow-card overflow-hidden">
+        <div className="tool-surface overflow-hidden">
           <div className="px-8 py-16 text-center">
             <div className="w-16 h-16 bg-muted rounded-2xl flex items-center justify-center mx-auto mb-4">
               <span className="text-2xl">📋</span>
@@ -192,7 +193,7 @@ const HistoryArchive = ({ onLoadReport }: HistoryArchiveProps) => {
           {history.map((item) => (
             <div
               key={item.id}
-              className="bg-card rounded-xl shadow-soft p-5 hover:shadow-card transition-all cursor-pointer group"
+              className="tool-surface cursor-pointer p-5 transition-all hover:-translate-y-0.5 hover:shadow-lg group"
               onClick={() => handleView(item)}
             >
               <div className="flex items-start justify-between">
@@ -260,10 +261,10 @@ const HistoryArchive = ({ onLoadReport }: HistoryArchiveProps) => {
           onClick={() => setSelectedItem(null)}
         >
           <div
-            className="bg-card rounded-2xl shadow-elevated max-w-2xl w-full max-h-[80vh] overflow-hidden"
+            className="max-h-[80vh] w-full max-w-2xl overflow-hidden rounded-[24px] border border-border bg-card shadow-[0_28px_70px_-24px_rgba(15,23,42,0.35)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-6 border-b border-border">
+            <div className="border-b border-border bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(247,250,252,0.98))] p-6">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-bold text-foreground">{selectedItem.title}</h3>
                 <button
@@ -308,7 +309,8 @@ const HistoryArchive = ({ onLoadReport }: HistoryArchiveProps) => {
                   handleLoad(selectedItem);
                   setSelectedItem(null);
                 }}
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition flex items-center gap-2"
+                className="flex items-center gap-2 rounded-xl px-4 py-2 text-white transition hover:opacity-90"
+                style={{ background: 'var(--gradient-green)' }}
               >
                 <RotateCcw className="w-4 h-4" />
                 加载到编辑器

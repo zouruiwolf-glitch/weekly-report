@@ -311,8 +311,8 @@ const TOCSidebar = ({ sections, onScrollTo, activeSectionId, onReorder }: TOCSid
               else itemRefs.current.delete(section.id);
             }}
             className={`
-              flex items-center gap-1.5 px-3 py-1.5 rounded-md cursor-pointer transition-all text-sm group relative
-              ${isActive ? 'bg-secondary text-primary font-medium' : 'hover:bg-secondary/70'}
+              flex items-center gap-1.5 px-3 py-2 rounded-xl cursor-pointer transition-all text-sm group relative border
+              ${isActive ? 'bg-secondary text-primary font-medium border-primary/20 shadow-sm' : 'border-transparent hover:bg-white hover:border-border/70'}
               ${isDragging ? 'opacity-30' : ''}
               ${isDragOver ? 'bg-primary/10' : ''}
             `}
@@ -386,17 +386,18 @@ const TOCSidebar = ({ sections, onScrollTo, activeSectionId, onReorder }: TOCSid
 
   // 清理 refs
   useEffect(() => {
+    const refs = itemRefs.current;
     return () => {
-      itemRefs.current.clear();
+      refs.clear();
     };
   }, []);
 
   if (isCollapsed) {
     return (
-      <div className="w-10 bg-card border-r border-border flex flex-col items-center py-3">
+      <div className="w-12 bg-white/90 border-r border-border/80 flex flex-col items-center py-3 backdrop-blur-sm">
         <button
           onClick={() => setIsCollapsed(false)}
-          className="p-2 text-muted-foreground hover:text-primary hover:bg-secondary rounded-lg transition"
+          className="p-2 text-muted-foreground hover:text-primary hover:bg-secondary rounded-xl transition"
           title="展开导航栏"
         >
           <ChevronRight className="w-4 h-4" />
@@ -409,30 +410,30 @@ const TOCSidebar = ({ sections, onScrollTo, activeSectionId, onReorder }: TOCSid
   }
 
   return (
-    <div className="w-56 bg-card border-r border-border flex flex-col">
-      <div className="bg-muted border-b border-border px-3 py-3 flex items-center justify-between">
-        <h3 className="font-semibold text-foreground text-sm flex items-center gap-2">
+    <div className="w-60 bg-white/92 border-r border-border/80 flex flex-col backdrop-blur-sm">
+      <div className="border-b border-border/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(244,247,251,0.92))] px-3 py-3 flex items-center justify-between">
+        <h3 className="font-semibold text-foreground text-sm flex items-center gap-2 tracking-[0.04em]">
           <Compass className="w-4 h-4 text-primary" />
-          导航栏
+          目录导航
         </h3>
         <div className="flex items-center gap-1">
           <button
             onClick={toggleAll}
-            className="text-[10px] text-muted-foreground hover:text-primary px-1.5 py-0.5 rounded hover:bg-secondary transition"
+            className="text-[10px] text-muted-foreground hover:text-primary px-2 py-1 rounded-lg hover:bg-secondary transition"
             title={isAllExpanded() ? "收起全部" : "展开全部"}
           >
-            折叠
+            {isAllExpanded() ? '收起' : '展开'}
           </button>
           <button
             onClick={() => setIsCollapsed(true)}
-            className="p-1 text-muted-foreground hover:text-primary hover:bg-secondary rounded transition ml-1"
+            className="p-1.5 text-muted-foreground hover:text-primary hover:bg-secondary rounded-lg transition ml-1"
             title="折叠导航栏"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
-      <div ref={containerRef} className="flex-1 overflow-y-auto editor-scroll p-2 space-y-0.5">
+      <div ref={containerRef} className="flex-1 overflow-y-auto editor-scroll p-2.5 space-y-1 bg-[rgba(248,250,252,0.7)]">
         {renderItems(sections, 0)}
       </div>
     </div>
