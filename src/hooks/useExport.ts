@@ -2,8 +2,9 @@ import { useCallback } from 'react';
 import { ReportData, ColorScheme } from '@/lib/report-types';
 
 const EXPORT_WIDTH = 375;
-// 2.5x keeps WeChat sharing sharp enough while avoiding oversized long images.
-const EXPORT_PIXEL_RATIO = 2.5;
+const MAX_WECHAT_PIXEL_RATIO = 2.5;
+const MIN_WECHAT_PIXEL_RATIO = 2;
+const TARGET_WECHAT_IMAGE_PIXELS = 8_000_000;
 const PX_TO_MM = 25.4 / 96;
 
 const loadHtmlToImage = () => import('html-to-image');
@@ -86,6 +87,11 @@ function createExportClone(element: HTMLElement) {
 function getElementHeight(element: HTMLElement) {
   const rect = element.getBoundingClientRect();
   return Math.ceil(Math.max(element.scrollHeight, element.offsetHeight, rect.height));
+}
+
+function getWechatPixelRatio(contentHeight: number) {
+  const balancedRatio = Math.sqrt(TARGET_WECHAT_IMAGE_PIXELS / (EXPORT_WIDTH * contentHeight));
+  return Math.min(MAX_WECHAT_PIXEL_RATIO, Math.max(MIN_WECHAT_PIXEL_RATIO, balancedRatio));
 }
 
 function collectPageStyles() {
@@ -188,7 +194,7 @@ export function useExport() {
       const dataUrl = await htmlToImage.toPng(clone, {
         cacheBust: true,
         backgroundColor: '#ffffff',
-        pixelRatio: EXPORT_PIXEL_RATIO,
+        pixelRatio: getWechatPixelRatio(contentHeight),
         width: EXPORT_WIDTH,
         height: contentHeight,
         style: {
