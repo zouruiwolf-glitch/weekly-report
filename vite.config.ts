@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         manualChunks: {
-          'export-utils': ['html2canvas', 'jspdf'],
+          'export-utils': ['html-to-image'],
         },
       },
     },

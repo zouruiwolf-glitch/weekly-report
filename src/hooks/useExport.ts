@@ -1,9 +1,11 @@
 import { useCallback } from 'react';
 import { ReportData, ColorScheme } from '@/lib/report-types';
 
-// 动态导入大体积库
-const loadHtml2canvas = () => import('html2canvas');
-const loadJsPDF = () => import('jspdf');
+const EXPORT_WIDTH = 375;
+const EXPORT_PIXEL_RATIO = 3;
+const PX_TO_MM = 25.4 / 96;
+
+const loadHtmlToImage = () => import('html-to-image');
 
 interface ExportOptions {
   reportData: ReportData;
@@ -11,71 +13,160 @@ interface ExportOptions {
   bannerImage: string | null;
 }
 
-function applyCloneLayoutFixes(doc: Document) {
-  const clonedElement = doc.querySelector('.phone-preview-inner') as HTMLElement;
-  if (clonedElement) {
-    clonedElement.style.width = '375px';
-    clonedElement.style.maxWidth = '375px';
-    clonedElement.style.overflow = 'visible';
-    clonedElement.style.transform = 'none';
-    clonedElement.style.zoom = '1';
+function getSafeFileName(name: string) {
+  return name.replace(/[\\/:*?"<>|]/g, '_').trim() || '周报';
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+async function waitForStableLayout(root: HTMLElement, doc: Document = document) {
+  if ('fonts' in doc) {
+    await doc.fonts.ready.catch(() => undefined);
   }
 
-  const bannerContainer = doc.querySelector('.phone-preview-inner > div:first-child');
-  if (bannerContainer) {
-    (bannerContainer as HTMLElement).style.textAlign = 'center';
-  }
+  const images = Array.from(root.querySelectorAll('img'));
+  await Promise.all(
+    images.map((img) => {
+      if (img.complete) return Promise.resolve();
+      return new Promise<void>((resolve) => {
+        img.onload = () => resolve();
+        img.onerror = () => resolve();
+      });
+    })
+  );
 
-  const sectionHeadingMains = doc.querySelectorAll('.preview-section-heading-main');
-  sectionHeadingMains.forEach((el) => {
-    const htmlEl = el as HTMLElement;
-    htmlEl.style.display = 'flex';
-    htmlEl.style.alignItems = 'center';
-    htmlEl.style.minWidth = '0';
-    htmlEl.style.flex = '1 1 auto';
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+}
+
+function createExportClone(element: HTMLElement) {
+  const stage = document.createElement('div');
+  stage.setAttribute('aria-hidden', 'true');
+  stage.className = 'export-capture-stage';
+  Object.assign(stage.style, {
+    position: 'fixed',
+    left: '-10000px',
+    top: '0',
+    width: `${EXPORT_WIDTH}px`,
+    overflow: 'visible',
+    pointerEvents: 'none',
+    background: '#ffffff',
+    zIndex: '-1',
   });
 
-  const sectionHeadingBars = doc.querySelectorAll('.preview-section-heading-bar');
-  sectionHeadingBars.forEach((el) => {
-    const htmlEl = el as HTMLElement;
-    htmlEl.style.width = '4px';
-    htmlEl.style.minWidth = '4px';
-    htmlEl.style.height = '18px';
-    htmlEl.style.marginRight = '8px';
-    htmlEl.style.borderRadius = '2px';
-    htmlEl.style.flexShrink = '0';
-    htmlEl.style.display = 'block';
+  const clone = element.cloneNode(true) as HTMLElement;
+  clone.classList.add('export-capture-node');
+  Object.assign(clone.style, {
+    width: `${EXPORT_WIDTH}px`,
+    maxWidth: `${EXPORT_WIDTH}px`,
+    height: 'auto',
+    minHeight: '0',
+    overflow: 'visible',
+    transform: 'none',
+    zoom: '1',
   });
 
-  const sectionHeadingTexts = doc.querySelectorAll('.preview-section-heading-text');
-  sectionHeadingTexts.forEach((el) => {
-    const htmlEl = el as HTMLElement;
-    htmlEl.style.margin = '0';
-    htmlEl.style.lineHeight = '18px';
-    htmlEl.style.paddingTop = '1px';
-    htmlEl.style.display = 'block';
-    htmlEl.style.flex = '1 1 auto';
-  });
+  stage.appendChild(clone);
+  document.body.appendChild(stage);
 
-  // 修复 html2canvas 对 gap 的兼容性，避免导出时局部错位
-  const flexElements = doc.querySelectorAll('[class*="flex"]');
-  flexElements.forEach((el) => {
-    const htmlEl = el as HTMLElement;
-    const computedStyle = window.getComputedStyle(htmlEl);
-    const gapValue = computedStyle.gap;
-    if (gapValue && gapValue !== '0px' && gapValue !== 'normal') {
-      htmlEl.style.gap = '0';
-      const children = htmlEl.children;
-      for (let i = 0; i < children.length; i++) {
-        const child = children[i] as HTMLElement;
-        child.style.marginRight = gapValue;
+  return {
+    clone,
+    dispose: () => stage.remove(),
+  };
+}
+
+function getElementHeight(element: HTMLElement) {
+  const rect = element.getBoundingClientRect();
+  return Math.ceil(Math.max(element.scrollHeight, element.offsetHeight, rect.height));
+}
+
+function collectPageStyles() {
+  const styles = Array.from(document.querySelectorAll<HTMLStyleElement | HTMLLinkElement>('style, link[rel="stylesheet"]'));
+  return styles
+    .map((node) => {
+      if (node.tagName.toLowerCase() === 'style') {
+        return `<style>${(node as HTMLStyleElement).innerHTML}</style>`;
       }
-      if (children.length > 0) {
-        const lastChild = children[children.length - 1] as HTMLElement;
-        lastChild.style.marginRight = '0';
+
+      const link = node as HTMLLinkElement;
+      return `<link rel="stylesheet" href="${link.href}">`;
+    })
+    .join('\n');
+}
+
+function buildPrintHtml(element: HTMLElement, reportTitle: string, contentHeight: number) {
+  const widthMm = (EXPORT_WIDTH * PX_TO_MM).toFixed(2);
+  const heightMm = (Math.max(contentHeight, 1) * PX_TO_MM + 2).toFixed(2);
+
+  return `<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=${EXPORT_WIDTH}, initial-scale=1" />
+    <title>${escapeHtml(reportTitle)}</title>
+    ${collectPageStyles()}
+    <style>
+      @page {
+        size: ${widthMm}mm ${heightMm}mm;
+        margin: 0;
       }
-    }
-  });
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: ${EXPORT_WIDTH}px;
+        min-height: ${contentHeight}px;
+        background: #ffffff;
+        overflow: visible;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .print-export-root {
+        width: ${EXPORT_WIDTH}px;
+        min-height: ${contentHeight}px;
+        overflow: visible;
+        background: #ffffff;
+      }
+
+      .phone-preview-inner {
+        width: ${EXPORT_WIDTH}px !important;
+        max-width: ${EXPORT_WIDTH}px !important;
+        height: auto !important;
+        overflow: visible !important;
+        transform: none !important;
+        box-shadow: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="print-export-root">${element.outerHTML}</main>
+    <script>
+      const waitForImages = () => Promise.all(
+        Array.from(document.images).map((img) => img.complete ? Promise.resolve() : new Promise((resolve) => {
+          img.onload = resolve;
+          img.onerror = resolve;
+        }))
+      );
+
+      Promise.resolve(document.fonts ? document.fonts.ready : undefined)
+        .then(waitForImages)
+        .then(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+        .then(() => {
+          window.focus();
+          window.print();
+        });
+    </script>
+  </body>
+</html>`;
 }
 
 export function useExport() {
@@ -84,34 +175,40 @@ export function useExport() {
     options: ExportOptions
   ): Promise<boolean> => {
     const { reportData } = options;
+    const { clone, dispose } = createExportClone(element);
 
     try {
-      const { default: html2canvas } = await loadHtml2canvas();
-      const canvas = await html2canvas(element, {
-        scale: 2.5,
-        useCORS: true,
-        allowTaint: true,
+      const htmlToImage = await loadHtmlToImage();
+      await waitForStableLayout(clone);
+
+      const contentHeight = getElementHeight(clone);
+      clone.style.height = `${contentHeight}px`;
+
+      const dataUrl = await htmlToImage.toPng(clone, {
+        cacheBust: true,
         backgroundColor: '#ffffff',
-        width: 375,
-        height: element.scrollHeight,
-        windowWidth: 375,
-        windowHeight: element.scrollHeight,
-        logging: false,
-        imageTimeout: 0,
-        onclone: (doc) => {
-          applyCloneLayoutFixes(doc);
-        }
+        pixelRatio: EXPORT_PIXEL_RATIO,
+        width: EXPORT_WIDTH,
+        height: contentHeight,
+        style: {
+          width: `${EXPORT_WIDTH}px`,
+          height: `${contentHeight}px`,
+          overflow: 'visible',
+          transform: 'none',
+        },
       });
 
       const link = document.createElement('a');
-      link.download = `${reportData.title || '周报'}_${new Date().toISOString().slice(0, 10)}.png`;
-      link.href = canvas.toDataURL('image/png');
+      link.download = `${getSafeFileName(reportData.title || '周报')}_${new Date().toISOString().slice(0, 10)}.png`;
+      link.href = dataUrl;
       link.click();
 
       return true;
     } catch (error) {
       console.error('PNG导出错误:', error);
       return false;
+    } finally {
+      dispose();
     }
   }, []);
 
@@ -120,50 +217,28 @@ export function useExport() {
     options: ExportOptions
   ): Promise<boolean> => {
     const { reportData } = options;
+    const { clone, dispose } = createExportClone(element);
 
     try {
-      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
-        loadHtml2canvas(),
-        loadJsPDF()
-      ]);
+      await waitForStableLayout(clone);
+      const contentHeight = getElementHeight(clone);
+      const reportTitle = getSafeFileName(reportData.title || '周报');
+      const printWindow = window.open('', '_blank', 'width=460,height=720');
 
-      const contentHeight = element.scrollHeight;
-      const canvas = await html2canvas(element, {
-        scale: 3,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#ffffff',
-        width: 375,
-        height: contentHeight,
-        windowWidth: 375,
-        windowHeight: contentHeight,
-        logging: false,
-        imageTimeout: 0,
-        onclone: (doc) => {
-          applyCloneLayoutFixes(doc);
-        }
-      });
+      if (!printWindow) {
+        return false;
+      }
 
-      const imgData = canvas.toDataURL('image/jpeg', 0.85);
-      const imgWidth = canvas.width;
-      const imgHeight = canvas.height;
-      const pdfWidth = 210;
-      const ratio = pdfWidth / imgWidth;
-      const pdfHeight = imgHeight * ratio;
-
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: [pdfWidth, pdfHeight]
-      });
-
-      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
-      pdf.save(`${reportData.title || '周报'}_${new Date().toISOString().slice(0, 10)}.pdf`);
+      printWindow.document.open();
+      printWindow.document.write(buildPrintHtml(clone, reportTitle, contentHeight));
+      printWindow.document.close();
 
       return true;
     } catch (error) {
       console.error('PDF导出错误:', error);
       return false;
+    } finally {
+      dispose();
     }
   }, []);
 

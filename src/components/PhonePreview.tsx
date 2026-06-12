@@ -58,7 +58,7 @@ const PhonePreview = ({ reportData, scheme, bannerImage, templateStyle }: PhoneP
     const accent = section.customColor || scheme.colors[Math.min(depth, scheme.colors.length - 1)] || scheme.colors[0];
     const prefix = section.showPrefix !== false ? getLevelPrefix(depth, index) : '';
     const progressColor = getProgressColor(section.progress);
-    const title = `${prefix}${section.title}`;
+    const title = section.title;
 
     if (depth === 0) {
       return (
@@ -67,12 +67,13 @@ const PhonePreview = ({ reportData, scheme, bannerImage, templateStyle }: PhoneP
             <div className="preview-section-heading-main">
               <span className="preview-section-heading-bar" style={{ background: accent }} />
               <h2 className="preview-section-heading-text" style={{ color: accent }}>
-                {title}
+                {prefix && <span className="preview-section-prefix">{prefix}</span>}
+                <span className="preview-section-label">{title}</span>
               </h2>
             </div>
             {section.hasProgress && (
               <span
-                className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold"
+                className="preview-progress-chip rounded-full px-2 py-0.5 text-[11px] font-bold"
                 style={{ background: withAlpha(progressColor, '18'), color: progressColor }}
               >
                 整体进度：{section.progress}%
@@ -97,12 +98,12 @@ const PhonePreview = ({ reportData, scheme, bannerImage, templateStyle }: PhoneP
           className="mb-3 overflow-hidden rounded-[14px] border"
           style={{ background: withAlpha(accent, '10'), borderColor: withAlpha(accent, '33') }}
         >
-          <div className="flex items-center justify-between px-3 py-2.5" style={{ background: withAlpha(accent, '18') }}>
-            <h3 className="pr-2 text-[14px] font-semibold leading-tight" style={{ color: accent }}>
+          <div className="preview-level-two-heading px-3 py-2.5" style={{ background: withAlpha(accent, '18') }}>
+            <h3 className="preview-level-two-title text-[14px] font-semibold leading-tight" style={{ color: accent }}>
               {title}
             </h3>
             {section.hasProgress && (
-              <span className="text-[11px] font-bold" style={{ color: progressColor }}>
+              <span className="preview-level-two-progress text-[11px] font-bold" style={{ color: progressColor }}>
                 {section.progress}%
               </span>
             )}
@@ -127,13 +128,13 @@ const PhonePreview = ({ reportData, scheme, bannerImage, templateStyle }: PhoneP
           className="mb-2 rounded-[12px] border px-3 py-2.5"
           style={{ background: '#fffdf5', borderColor: withAlpha(accent, '30') }}
         >
-          <div className="mb-1.5 flex items-start justify-between gap-2">
-            <h4 className="text-[13px] font-semibold leading-tight" style={{ color: accent }}>
+          <div className="preview-level-three-heading mb-1.5">
+            <h4 className="preview-level-three-title text-[13px] font-semibold leading-tight" style={{ color: accent }}>
               {title}
             </h4>
             {section.hasProgress && (
               <span
-                className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                className="preview-progress-chip rounded-full px-2 py-0.5 text-[10px] font-bold"
                 style={{ background: withAlpha(progressColor, '16'), color: progressColor }}
               >
                 整体进度：{section.progress}%
@@ -157,15 +158,15 @@ const PhonePreview = ({ reportData, scheme, bannerImage, templateStyle }: PhoneP
         className="mb-1.5 rounded-[10px] border px-2.5 py-2"
         style={{ background: '#ffffff', borderColor: withAlpha(accent, '28') }}
       >
-        <div className="flex items-start gap-2">
-          <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: accent }} />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-2">
-              <span className="text-[12.5px] font-semibold leading-tight" style={{ color: accent }}>
+        <div className="preview-level-four-row">
+          <span className="preview-level-four-dot" style={{ background: accent }} />
+          <div className="preview-level-four-body">
+            <div className="preview-level-four-heading">
+              <span className="preview-level-four-title text-[12.5px] font-semibold leading-tight" style={{ color: accent }}>
                 {title}
               </span>
               {section.hasProgress && (
-                <span className="shrink-0 text-[10px] font-bold" style={{ color: progressColor }}>
+                <span className="preview-level-four-progress text-[10px] font-bold" style={{ color: progressColor }}>
                   {section.progress}%
                 </span>
               )}

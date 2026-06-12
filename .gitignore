@@ -59,6 +59,7 @@ Desktop.ini
 *.tmp
 *.temp
 test-output-*
+artifacts/
 
 # Release archives (使用 GitHub Releases 管理)
 release/

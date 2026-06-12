@@ -76,7 +76,7 @@
 - Tailwind CSS + shadcn/ui
 - React Router
 - Mammoth.js (Word 文档解析)
-- html2canvas + jsPDF（导出功能）
+- html-to-image + 浏览器打印（PNG 长图 / PDF 导出）
 
 ---
 
