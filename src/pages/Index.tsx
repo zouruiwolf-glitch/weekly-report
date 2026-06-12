@@ -39,7 +39,7 @@ const Index = () => {
   const [activeTab, setActiveTab] = useState('import');
   const [reportData, setReportData] = useState<ReportData>({
     ...DEFAULT_REPORT,
-    period: getTodayString()
+    period: DEFAULT_REPORT.period || getTodayString()
   });
   const [currentScheme, setCurrentScheme] = useState<ColorScheme>(DEFAULT_SCHEME);
   const [bannerImage, setBannerImage] = useState<string | null>(null);
@@ -351,7 +351,7 @@ const Index = () => {
 
   const handleReset = useCallback(() => {
     if (!confirm('确定要重置为默认内容吗？')) return;
-    setReportData({ ...DEFAULT_REPORT, period: getTodayString() });
+    setReportData({ ...DEFAULT_REPORT, period: DEFAULT_REPORT.period || getTodayString() });
     toast.success('已重置');
   }, []);
 

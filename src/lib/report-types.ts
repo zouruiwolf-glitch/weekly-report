@@ -242,46 +242,58 @@ export const COLOR_PALETTE = [
 ];
 
 export const DEFAULT_REPORT: ReportData = {
-  title: '',
-  department: '',
-  period: '',
+  title: '4T一周进展专报',
+  department: '区政务和数据局',
+  period: '6月2日-6月6日',
   sections: [
     {
       id: 1, title: '整体情况', level: 1,
-      content: '本周主要推进云底座建设项目，完成市民云功能优化，知识中台接入工作按计划进行中。',
+      content: '本周4T项目各板块推进有序。应用基座方面，“我的龙岗”APP新增下载786次，累计注册用户持续增长；“成长档案”已覆盖辖区249所幼儿园，本周新增照片9071张。数字家园首页UI界面优化上线“设计我的家”及“案例库”7个案例，完成家园共治-党群服务功能开发上线。龙岗家医实现新蕊智能运动手表运动数据接入及消息打通，上线东部公交工会福利服务包、区人才专属服务包，智能陪诊功能开发进度达50%。教育学习板块AI龙老师项目完成开标结果公示，已完成操作手册制作、推广策划方案制定。其余重点场景均按计划稳步推进。',
       hasProgress: false, progress: 0, customColor: null, showPrefix: true, children: [],
     },
     {
-      id: 2, title: '工作动态', level: 1, content: '', hasProgress: false, progress: 0, customColor: null, showPrefix: true,
+      id: 2, title: '工作动态', level: 1, content: '5月26日，区政务和数据局召开“4T for Home”整改推进会，传达落实区委主要领导关于“我的龙岗”APP功能开发建设的重要指示，提出调整首页、优化龙虾盒子位置、公共资源应接尽接等要求，明确5月31日前落实到位。\n\n5月29日，区政务和数据局组织召开“4T for Home”项目工作例会，全面梳理各板块开发建设、推广进度及成效，重点复盘“成长档案”推广中因短信服务余额不足导致家长登录注册失败问题，研究建立常态化推广响应及问题处置预案，部署下一阶段推广工作。', hasProgress: false, progress: 0, customColor: null, showPrefix: true,
+      children: [],
+    },
+    {
+      id: 3, title: '各板块进展', level: 1, content: '', hasProgress: false, progress: 0, customColor: null, showPrefix: true,
       children: [
-        { id: 21, title: '3月3日 调研活动', level: 2, content: '陪同局长调研市民云运营中心，了解用户反馈情况。', hasProgress: false, progress: 0, customColor: null, showPrefix: false, children: [] },
-        { id: 22, title: '3月4日 专题会议', level: 2, content: '参加4T项目推进会，汇报云底座建设进度。', hasProgress: false, progress: 0, customColor: null, showPrefix: false, children: [] },
+        {
+          id: 31, title: '家园包', level: 2, content: '围绕市民生活、教育、健康等高频场景持续推进功能建设与运营推广。', hasProgress: false, progress: 0, customColor: '#C47A1A', showPrefix: false,
+          children: [
+            {
+              id: 311, title: '4T for Home', level: 3, content: '完成首页改版方案评审，公共资源接入清单进一步细化，进入联调阶段。', hasProgress: false, progress: 0, customColor: null, showPrefix: false,
+              children: [],
+            },
+            { id: 312, title: '龙医生', level: 3, content: '智能陪诊功能开发进度达40%，已完成基础流程梳理与交互稿确认。', hasProgress: true, progress: 40, customColor: null, showPrefix: false, children: [] },
+            { id: 313, title: '龙老师', level: 3, content: 'AI龙老师项目完成开标结果公示，已同步启动操作手册制作与推广策划方案制定。', hasProgress: true, progress: 80, customColor: null, showPrefix: false, children: [] },
+            { id: 314, title: '龙管家', level: 3, content: '家园共治-党群服务功能开发上线，案例库与设计我的家模块完成首批内容配置。', hasProgress: true, progress: 78, customColor: null, showPrefix: false, children: [] },
+            { id: 315, title: '龙导游', level: 3, content: '文旅服务场景需求持续完善，重点推进路线展示与资源接入准备。', hasProgress: false, progress: 0, customColor: null, showPrefix: false, children: [] },
+            { id: 316, title: '政务服务', level: 3, content: '围绕高频政务事项开展服务梳理与接入准备，已形成首轮待办清单。', hasProgress: true, progress: 15, customColor: null, showPrefix: false, children: [] },
+            { id: 317, title: '穿戴设备', level: 3, content: '新蕊智能运动手表运动数据接入与消息打通已完成，开始稳定性验证。', hasProgress: true, progress: 100, customColor: null, showPrefix: false, children: [] },
+          ],
+        },
+        {
+          id: 32, title: '治理包', level: 2, content: '聚焦基层治理与智能巡查场景，推进能力设计和试点准备。', hasProgress: false, progress: 0, customColor: '#2D7A3A', showPrefix: false,
+          children: [
+            { id: 321, title: '龙小二', level: 3, content: '完成基层治理场景梳理，明确事件流转与任务闭环的核心需求。', hasProgress: false, progress: 0, customColor: null, showPrefix: false, children: [] },
+            { id: 322, title: '龙飞手', level: 3, content: '围绕无人机巡查应用进行需求调研，形成首版能力边界说明。', hasProgress: false, progress: 0, customColor: null, showPrefix: false, children: [] },
+          ],
+        },
+        {
+          id: 33, title: '产业包', level: 2, content: '面向产业服务与企业侧应用开展方案设计与资源对接。', hasProgress: false, progress: 0, customColor: '#5B4AB8', showPrefix: false,
+          children: [
+            { id: 331, title: '龙师傅', level: 3, content: '聚焦产业服务入口设计，正在梳理企业诉求与可接入资源。', hasProgress: false, progress: 0, customColor: null, showPrefix: false, children: [] },
+          ],
+        },
       ],
     },
     {
-      id: 3, title: '开发动态', level: 1, content: '', hasProgress: false, progress: 0, customColor: null, showPrefix: true,
+      id: 4, title: '下周重点工作', level: 1, content: '', hasProgress: false, progress: 0, customColor: null, showPrefix: true,
       children: [
-        {
-          id: 31, title: '云底座', level: 2, content: '云底座基础设施建设稳步推进。', hasProgress: false, progress: 65, customColor: '#C47A1A', showPrefix: false,
-          children: [
-            {
-              id: 311, title: '市民云', level: 3, content: '完成用户登录模块优化。', hasProgress: true, progress: 60, customColor: null, showPrefix: false,
-              children: [
-                { id: 3111, title: '登录接口', level: 4, content: '接口开发完成', hasProgress: true, progress: 0, customColor: null, showPrefix: false, children: [] },
-                { id: 3112, title: 'UI优化', level: 4, content: '界面调整完成', hasProgress: true, progress: 0, customColor: null, showPrefix: false, children: [] },
-              ],
-            },
-            { id: 312, title: '知识中台', level: 3, content: '接口对接中。', hasProgress: true, progress: 35, customColor: null, showPrefix: false, children: [] },
-            { id: 313, title: '数据中台', level: 3, content: '数据清洗完成。', hasProgress: true, progress: 80, customColor: null, showPrefix: false, children: [] },
-          ],
-        },
-        {
-          id: 32, title: '应用终端', level: 2, content: '应用终端功能持续完善。', hasProgress: false, progress: 48, customColor: '#2D7A3A', showPrefix: false,
-          children: [
-            { id: 321, title: '应用基座', level: 3, content: '框架搭建完成。', hasProgress: true, progress: 50, customColor: null, showPrefix: false, children: [] },
-            { id: 322, title: '本地生活', level: 3, content: '需求评审中。', hasProgress: true, progress: 45, customColor: null, showPrefix: false, children: [] },
-          ],
-        },
+        { id: 41, title: '区数据公司', level: 2, content: '确保5月底取得市民云一期等保测评证书；推进知识中台采购流程；完成成长档案V1.5.1版本迭代，同步完成V1.6.0版本规划。', hasProgress: false, progress: 0, customColor: null, showPrefix: false, children: [] },
+        { id: 42, title: '区教育局', level: 2, content: '推进AI龙老师项目落地准备，完善推广方案并同步开展试点对接。', hasProgress: false, progress: 0, customColor: null, showPrefix: false, children: [] },
+        { id: 43, title: '区卫健局', level: 2, content: '推进智能陪诊功能开发；优化已上线功能的界面与服务体验。', hasProgress: false, progress: 0, customColor: null, showPrefix: false, children: [] },
       ],
     },
   ],
