@@ -2,7 +2,8 @@ import { useCallback } from 'react';
 import { ReportData, ColorScheme } from '@/lib/report-types';
 
 const EXPORT_WIDTH = 375;
-const EXPORT_PIXEL_RATIO = 3;
+// 2.5x keeps WeChat sharing sharp enough while avoiding oversized long images.
+const EXPORT_PIXEL_RATIO = 2.5;
 const PX_TO_MM = 25.4 / 96;
 
 const loadHtmlToImage = () => import('html-to-image');
