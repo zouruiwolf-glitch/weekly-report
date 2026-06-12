@@ -11,6 +11,73 @@ interface ExportOptions {
   bannerImage: string | null;
 }
 
+function applyCloneLayoutFixes(doc: Document) {
+  const clonedElement = doc.querySelector('.phone-preview-inner') as HTMLElement;
+  if (clonedElement) {
+    clonedElement.style.width = '375px';
+    clonedElement.style.maxWidth = '375px';
+    clonedElement.style.overflow = 'visible';
+    clonedElement.style.transform = 'none';
+    clonedElement.style.zoom = '1';
+  }
+
+  const bannerContainer = doc.querySelector('.phone-preview-inner > div:first-child');
+  if (bannerContainer) {
+    (bannerContainer as HTMLElement).style.textAlign = 'center';
+  }
+
+  const sectionHeadingMains = doc.querySelectorAll('.preview-section-heading-main');
+  sectionHeadingMains.forEach((el) => {
+    const htmlEl = el as HTMLElement;
+    htmlEl.style.display = 'flex';
+    htmlEl.style.alignItems = 'center';
+    htmlEl.style.minWidth = '0';
+    htmlEl.style.flex = '1 1 auto';
+  });
+
+  const sectionHeadingBars = doc.querySelectorAll('.preview-section-heading-bar');
+  sectionHeadingBars.forEach((el) => {
+    const htmlEl = el as HTMLElement;
+    htmlEl.style.width = '4px';
+    htmlEl.style.minWidth = '4px';
+    htmlEl.style.height = '18px';
+    htmlEl.style.marginRight = '8px';
+    htmlEl.style.borderRadius = '2px';
+    htmlEl.style.flexShrink = '0';
+    htmlEl.style.display = 'block';
+  });
+
+  const sectionHeadingTexts = doc.querySelectorAll('.preview-section-heading-text');
+  sectionHeadingTexts.forEach((el) => {
+    const htmlEl = el as HTMLElement;
+    htmlEl.style.margin = '0';
+    htmlEl.style.lineHeight = '18px';
+    htmlEl.style.paddingTop = '1px';
+    htmlEl.style.display = 'block';
+    htmlEl.style.flex = '1 1 auto';
+  });
+
+  // 修复 html2canvas 对 gap 的兼容性，避免导出时局部错位
+  const flexElements = doc.querySelectorAll('[class*="flex"]');
+  flexElements.forEach((el) => {
+    const htmlEl = el as HTMLElement;
+    const computedStyle = window.getComputedStyle(htmlEl);
+    const gapValue = computedStyle.gap;
+    if (gapValue && gapValue !== '0px' && gapValue !== 'normal') {
+      htmlEl.style.gap = '0';
+      const children = htmlEl.children;
+      for (let i = 0; i < children.length; i++) {
+        const child = children[i] as HTMLElement;
+        child.style.marginRight = gapValue;
+      }
+      if (children.length > 0) {
+        const lastChild = children[children.length - 1] as HTMLElement;
+        lastChild.style.marginRight = '0';
+      }
+    }
+  });
+}
+
 export function useExport() {
   const exportPNG = useCallback(async (
     element: HTMLElement,
@@ -32,76 +99,7 @@ export function useExport() {
         logging: false,
         imageTimeout: 0,
         onclone: (doc) => {
-          const clonedElement = doc.querySelector('.phone-preview-inner') as HTMLElement;
-          if (clonedElement) {
-            clonedElement.style.width = '375px';
-            clonedElement.style.maxWidth = '375px';
-            clonedElement.style.overflow = 'visible';
-            clonedElement.style.transform = 'none';
-            clonedElement.style.zoom = '1';
-          }
-          // 修复 html2canvas 字体显示问题
-          const flexElements = doc.querySelectorAll('[class*="flex"]');
-          flexElements.forEach((el) => {
-            const htmlEl = el as HTMLElement;
-            const computedStyle = window.getComputedStyle(htmlEl);
-            const gapValue = computedStyle.gap;
-            if (gapValue && gapValue !== '0px' && gapValue !== 'normal') {
-              htmlEl.style.gap = '0';
-              const children = htmlEl.children;
-              for (let i = 0; i < children.length; i++) {
-                const child = children[i] as HTMLElement;
-                child.style.marginRight = gapValue;
-              }
-              if (children.length > 0) {
-                const lastChild = children[children.length - 1] as HTMLElement;
-                lastChild.style.marginRight = '0';
-              }
-            }
-          });
-          // 修复 inline-block 元素的 vertical-align
-          const inlineBlockElements = doc.querySelectorAll('[style*="inline-block"]');
-          inlineBlockElements.forEach((el) => {
-            const htmlEl = el as HTMLElement;
-            htmlEl.style.verticalAlign = 'middle';
-          });
-          // 修复 Banner 区域文字居中
-          const bannerContainer = doc.querySelector('.phone-preview-inner > div:first-child');
-          if (bannerContainer) {
-            (bannerContainer as HTMLElement).style.textAlign = 'center';
-          }
-          // 修复 flex 布局中的文字垂直居中
-          const allFlexContainers = doc.querySelectorAll('[style*="display: flex"]');
-          allFlexContainers.forEach((el) => {
-            const htmlEl = el as HTMLElement;
-            const computedStyle = window.getComputedStyle(htmlEl);
-            const alignItems = computedStyle.alignItems;
-            if (alignItems === 'center' || htmlEl.style.alignItems === 'center') {
-              const children = htmlEl.children;
-              for (let i = 0; i < children.length; i++) {
-                const child = children[i] as HTMLElement;
-                const childComputedStyle = window.getComputedStyle(child);
-                if (childComputedStyle.display === 'inline-block' || child.style.display === 'inline-block') {
-                  child.style.verticalAlign = 'middle';
-                }
-              }
-            }
-          });
-          // 修复进度标签的垂直对齐
-          const progressLabels = doc.querySelectorAll('[style*="整体进度"]');
-          progressLabels.forEach((el) => {
-            const htmlEl = el as HTMLElement;
-            htmlEl.style.verticalAlign = 'middle';
-            if (htmlEl.style.height && htmlEl.style.lineHeight) {
-              const height = parseInt(htmlEl.style.height);
-              const lineHeight = parseInt(htmlEl.style.lineHeight);
-              if (lineHeight < height) {
-                const paddingTop = (height - lineHeight) / 2;
-                htmlEl.style.paddingTop = `${paddingTop}px`;
-                htmlEl.style.paddingBottom = `${paddingTop}px`;
-              }
-            }
-          });
+          applyCloneLayoutFixes(doc);
         }
       });
 
@@ -142,12 +140,7 @@ export function useExport() {
         logging: false,
         imageTimeout: 0,
         onclone: (doc) => {
-          const clonedElement = doc.querySelector('.phone-preview-inner') as HTMLElement;
-          if (clonedElement) {
-            clonedElement.style.width = '375px';
-            clonedElement.style.maxWidth = '375px';
-            clonedElement.style.overflow = 'visible';
-          }
+          applyCloneLayoutFixes(doc);
         }
       });
 

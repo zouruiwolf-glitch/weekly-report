@@ -63,11 +63,13 @@ const PhonePreview = ({ reportData, scheme, bannerImage, templateStyle }: PhoneP
     if (depth === 0) {
       return (
         <section key={section.id} data-section-id={section.id} className="mb-4">
-          <div className="mb-2 flex items-center border-b pb-2" style={{ borderColor: withAlpha(accent, '33') }}>
-            <span className="mr-2 h-[18px] w-1 rounded-full" style={{ background: accent }} />
-            <h2 className="flex-1 text-[17px] font-bold leading-tight" style={{ color: accent }}>
-              {title}
-            </h2>
+          <div className="preview-section-heading mb-2 border-b pb-2" style={{ borderColor: withAlpha(accent, '33') }}>
+            <div className="preview-section-heading-main">
+              <span className="preview-section-heading-bar" style={{ background: accent }} />
+              <h2 className="preview-section-heading-text" style={{ color: accent }}>
+                {title}
+              </h2>
+            </div>
             {section.hasProgress && (
               <span
                 className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold"
