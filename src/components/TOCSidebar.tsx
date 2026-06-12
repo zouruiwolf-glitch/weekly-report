@@ -312,7 +312,7 @@ const TOCSidebar = ({ sections, onScrollTo, activeSectionId, onReorder }: TOCSid
             }}
             className={`
               flex items-center gap-1.5 px-3 py-2 rounded-xl cursor-pointer transition-all text-sm group relative border
-              ${isActive ? 'bg-secondary text-primary font-medium border-primary/20 shadow-sm' : 'border-transparent hover:bg-white hover:border-border/70'}
+              ${isActive ? 'bg-secondary text-primary font-medium border-primary/20 shadow-sm' : 'border-transparent hover:bg-white dark:hover:bg-slate-900 hover:border-border/70'}
               ${isDragging ? 'opacity-30' : ''}
               ${isDragOver ? 'bg-primary/10' : ''}
             `}
@@ -394,7 +394,7 @@ const TOCSidebar = ({ sections, onScrollTo, activeSectionId, onReorder }: TOCSid
 
   if (isCollapsed) {
     return (
-      <div className="w-12 bg-white/90 border-r border-border/80 flex flex-col items-center py-3 backdrop-blur-sm">
+      <div className="w-12 bg-white/90 dark:bg-slate-950 border-r border-border/80 flex flex-col items-center py-3 backdrop-blur-sm">
         <button
           onClick={() => setIsCollapsed(false)}
           className="p-2 text-muted-foreground hover:text-primary hover:bg-secondary rounded-xl transition"
@@ -410,8 +410,8 @@ const TOCSidebar = ({ sections, onScrollTo, activeSectionId, onReorder }: TOCSid
   }
 
   return (
-    <div className="w-60 bg-white/92 border-r border-border/80 flex flex-col backdrop-blur-sm">
-      <div className="border-b border-border/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(244,247,251,0.92))] px-3 py-3 flex items-center justify-between">
+    <div className="w-60 bg-white/92 dark:bg-slate-950 border-r border-border/80 flex flex-col backdrop-blur-sm">
+      <div className="border-b border-border/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(244,247,251,0.92))] dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(7,12,24,0.98))] px-3 py-3 flex items-center justify-between">
         <h3 className="font-semibold text-foreground text-sm flex items-center gap-2 tracking-[0.04em]">
           <Compass className="w-4 h-4 text-primary" />
           目录导航
@@ -433,7 +433,7 @@ const TOCSidebar = ({ sections, onScrollTo, activeSectionId, onReorder }: TOCSid
           </button>
         </div>
       </div>
-      <div ref={containerRef} className="flex-1 overflow-y-auto editor-scroll p-2.5 space-y-1 bg-[rgba(248,250,252,0.7)]">
+      <div ref={containerRef} className="flex-1 overflow-y-auto editor-scroll p-2.5 space-y-1 bg-[rgba(248,250,252,0.7)] dark:bg-slate-950/40">
         {renderItems(sections, 0)}
       </div>
     </div>

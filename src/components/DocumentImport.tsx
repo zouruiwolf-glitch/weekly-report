@@ -1042,7 +1042,7 @@ const DocumentImport = ({ onImportComplete }: DocumentImportProps) => {
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-8 animate-fade-in">
-      <div className="tool-surface mb-6 bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(247,250,252,0.98))] px-6 py-5">
+      <div className="tool-surface mb-6 bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(247,250,252,0.98))] dark:bg-slate-900 px-6 py-5">
         <div className="tool-section-title">文档导入</div>
         <p className="mt-1 text-sm text-muted-foreground">支持 Word (.docx) 及纯文本 (.txt) 格式，自动识别四级结构并回填到编辑器。</p>
       </div>
@@ -1055,7 +1055,7 @@ const DocumentImport = ({ onImportComplete }: DocumentImportProps) => {
           className={`rounded-[24px] p-12 text-center border-2 border-dashed transition-all duration-300 ${
             isDragging
               ? 'border-primary bg-secondary'
-              : 'border-primary/25 bg-[rgba(245,249,255,0.78)] hover:border-primary/40'
+              : 'border-primary/25 bg-[rgba(245,249,255,0.78)] dark:bg-slate-900/60 hover:border-primary/40'
           }`}
         >
           <div className="w-20 h-20 rounded-[22px] flex items-center justify-center mx-auto mb-5 border border-primary/10"
@@ -1128,7 +1128,7 @@ const DocumentImport = ({ onImportComplete }: DocumentImportProps) => {
           </div>
         )}
 
-        <div className="mt-6 rounded-2xl border border-border bg-[rgba(248,250,252,0.9)] p-4">
+        <div className="mt-6 rounded-2xl border border-border bg-[rgba(248,250,252,0.9)] dark:bg-slate-900/65 p-4">
           <h4 className="text-sm font-medium text-foreground mb-2">智能识别规则（GB/T 9704-2012）</h4>
           <p className="text-xs text-muted-foreground leading-relaxed">
             • <strong>一级标题</strong>：中文数字 + 顿号（一、二、三、）<br/>

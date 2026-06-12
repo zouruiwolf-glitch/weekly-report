@@ -23,12 +23,21 @@ const tabs = [
   { id: 'template', label: '模板中心', Icon: LayoutGrid },
 ];
 
+const THEME_STORAGE_KEY = 'weekly-report-theme';
+
 const Navbar = ({ activeTab, onTabChange, wordCount = 0, sectionCount = 0 }: NavbarProps) => {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
+  const [dark, setDark] = useState(() => {
+    const root = document.documentElement;
+    const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === 'dark') return true;
+    if (savedTheme === 'light') return false;
+    return root.classList.contains('dark');
+  });
   const [aboutOpen, setAboutOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
+    window.localStorage.setItem(THEME_STORAGE_KEY, dark ? 'dark' : 'light');
   }, [dark]);
 
   return (

@@ -468,10 +468,10 @@ const Index = () => {
             onReorder={(newSections) => setReportData(prev => ({ ...prev, sections: newSections }))}
           />
 
-          <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[rgba(239,244,249,0.88)]">
-            <div className="border-b border-border/80 bg-white/90 px-4 py-3 flex items-center justify-between flex-shrink-0 backdrop-blur-sm">
+          <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[rgba(239,244,249,0.88)] dark:bg-[rgba(15,23,42,0.72)]">
+            <div className="border-b border-border/80 bg-white/90 dark:bg-[rgba(15,23,42,0.92)] px-4 py-3 flex items-center justify-between flex-shrink-0 backdrop-blur-sm">
               <div className="flex items-center gap-3">
-                <span className="text-sm font-medium text-slate-600">模板风格:</span>
+                <span className="text-sm font-medium text-slate-600 dark:text-slate-300">模板风格:</span>
                 <TemplateSelector
                   currentScheme={currentScheme}
                   currentTemplateStyle={currentTemplateStyle}
@@ -504,7 +504,7 @@ const Index = () => {
               />
             </div>
 
-            <div ref={editorRef} className="flex-1 overflow-y-auto editor-scroll p-5 md:p-6 bg-[rgba(241,245,249,0.9)]">
+            <div ref={editorRef} className="flex-1 overflow-y-auto editor-scroll p-5 md:p-6 bg-[rgba(241,245,249,0.9)] dark:bg-[rgba(2,6,23,0.55)]">
               <div className="max-w-3xl mx-auto space-y-4">
                 <ReportHeader
                   reportData={reportData}
@@ -530,7 +530,7 @@ const Index = () => {
 
                 <button
                   onClick={addRootSection}
-                  className="w-full py-4 border border-dashed border-primary/35 rounded-2xl bg-white/75 text-slate-600 hover:border-primary hover:text-primary hover:bg-white transition flex items-center justify-center gap-2 shadow-sm"
+                  className="w-full py-4 border border-dashed border-primary/35 rounded-2xl bg-white/75 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 hover:border-primary hover:text-primary hover:bg-white dark:hover:bg-slate-900 transition flex items-center justify-center gap-2 shadow-sm"
                 >
                   <Plus className="w-4 h-4" />添加一级板块
                 </button>
@@ -589,7 +589,7 @@ function TemplateSelector({
           if (scheme) onChange(scheme, null);
         }
       }}
-      className="min-w-[180px] rounded-xl border border-border bg-white px-3 py-2 text-sm text-foreground shadow-sm focus:ring-2 focus:ring-primary/20"
+      className="min-w-[180px] rounded-xl border border-border bg-white dark:bg-slate-950 px-3 py-2 text-sm text-foreground shadow-sm focus:ring-2 focus:ring-primary/20"
     >
       <optgroup label="板块不同色">
         {COLORFUL_TEMPLATES.map((t) => (
@@ -629,11 +629,11 @@ function EditorToolbar({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <div className="flex items-center gap-1 rounded-xl border border-border bg-white/80 p-1 shadow-sm">
+      <div className="flex items-center gap-1 rounded-xl border border-border bg-white/80 dark:bg-slate-950/80 p-1 shadow-sm">
         <button
           onClick={onUndo}
           disabled={!canUndo}
-          className="px-2.5 py-1.5 text-xs bg-slate-50 text-foreground rounded-lg hover:bg-secondary transition flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-900 text-foreground rounded-lg hover:bg-secondary transition flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
           title="撤销 (Ctrl+Z)"
         >
           <Undo className="w-3 h-3" />撤销
@@ -641,13 +641,13 @@ function EditorToolbar({
         <button
           onClick={onRedo}
           disabled={!canRedo}
-          className="px-2.5 py-1.5 text-xs bg-slate-50 text-foreground rounded-lg hover:bg-secondary transition flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-900 text-foreground rounded-lg hover:bg-secondary transition flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
           title="重做 (Ctrl+Y)"
         >
           <Redo className="w-3 h-3" />重做
         </button>
       </div>
-      <div className="flex items-center gap-1 rounded-xl border border-border bg-white/80 p-1 shadow-sm">
+      <div className="flex items-center gap-1 rounded-xl border border-border bg-white/80 dark:bg-slate-950/80 p-1 shadow-sm">
         <span className="px-2 text-sm text-muted-foreground">序号</span>
         <button
           onClick={() => onTogglePrefix(true)}
@@ -657,14 +657,14 @@ function EditorToolbar({
         </button>
         <button
           onClick={() => onTogglePrefix(false)}
-          className="px-2.5 py-1.5 text-xs bg-slate-50 text-muted-foreground rounded-lg hover:bg-muted/80 transition flex items-center gap-1"
+          className="px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-900 text-muted-foreground rounded-lg hover:bg-muted/80 transition flex items-center gap-1"
         >
           <Hash className="w-3 h-3" />关
         </button>
       </div>
       <button
         onClick={onReset}
-        className="px-3.5 py-2 text-sm border border-border rounded-xl bg-white text-muted-foreground hover:bg-muted transition flex items-center gap-1.5 shadow-sm"
+        className="px-3.5 py-2 text-sm border border-border rounded-xl bg-white dark:bg-slate-950 text-muted-foreground hover:bg-muted transition flex items-center gap-1.5 shadow-sm"
       >
         <RotateCcw className="w-3.5 h-3.5" />重置
       </button>
@@ -687,7 +687,7 @@ function ReportHeader({
   onChange: (data: ReportData | ((prev: ReportData) => ReportData)) => void;
 }) {
   return (
-    <div className="tool-surface p-5 md:p-6 bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(249,251,253,0.98))]">
+    <div className="tool-surface p-5 md:p-6 bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(249,251,253,0.98))] dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.96),rgba(7,12,24,0.98))]">
       <div className="mb-4 flex items-center justify-between gap-4">
         <div>
           <div className="tool-section-title">报告标题设置</div>
@@ -703,7 +703,7 @@ function ReportHeader({
           type="text"
           value={reportData.title}
           onChange={(e) => onChange((p) => ({ ...p, title: e.target.value }))}
-          className="w-full rounded-2xl border border-border bg-white px-4 py-3 text-lg font-bold text-foreground shadow-sm transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+          className="w-full rounded-2xl border border-border bg-white dark:bg-slate-950 px-4 py-3 text-lg font-bold text-foreground shadow-sm transition focus:border-primary focus:ring-2 focus:ring-primary/20"
         />
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -713,7 +713,7 @@ function ReportHeader({
             type="text"
             value={reportData.department}
             onChange={(e) => onChange((p) => ({ ...p, department: e.target.value }))}
-            className="w-full rounded-2xl border border-border bg-white px-4 py-3 text-sm text-foreground shadow-sm transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-2xl border border-border bg-white dark:bg-slate-950 px-4 py-3 text-sm text-foreground shadow-sm transition focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <div>
@@ -722,7 +722,7 @@ function ReportHeader({
             type="text"
             value={reportData.period}
             onChange={(e) => onChange((p) => ({ ...p, period: e.target.value }))}
-            className="w-full rounded-2xl border border-border bg-white px-4 py-3 text-sm text-foreground shadow-sm transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-2xl border border-border bg-white dark:bg-slate-950 px-4 py-3 text-sm text-foreground shadow-sm transition focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
       </div>
@@ -748,15 +748,15 @@ function PreviewPanel({
   onExportPDF: () => void;
 }) {
   return (
-    <div className="w-[430px] border-l border-border/70 bg-[linear-gradient(180deg,rgba(232,238,245,0.9),rgba(240,244,248,0.95))] flex flex-col flex-shrink-0 overflow-hidden">
-      <div className="border-b border-border/70 bg-white/85 px-4 py-3 flex items-center justify-between flex-shrink-0 backdrop-blur-sm">
+    <div className="w-[430px] border-l border-border/70 bg-[linear-gradient(180deg,rgba(232,238,245,0.9),rgba(240,244,248,0.95))] dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.92),rgba(2,6,23,0.94))] flex flex-col flex-shrink-0 overflow-hidden">
+      <div className="border-b border-border/70 bg-white/85 dark:bg-[rgba(15,23,42,0.92)] px-4 py-3 flex items-center justify-between flex-shrink-0 backdrop-blur-sm">
         <h3 className="font-semibold text-foreground text-sm flex items-center gap-2">
           <span className="text-muted-foreground">📄</span>预览纸张
         </h3>
         <span className="rounded-full bg-secondary px-3 py-1 text-[11px] font-medium text-primary">导出预览</span>
       </div>
       <div ref={previewRef} className="flex-1 overflow-y-auto editor-scroll px-5 py-6">
-        <div className="mx-auto rounded-[28px] border border-slate-200/80 bg-white/70 p-4 shadow-[0_24px_40px_-30px_rgba(15,23,42,0.45)] backdrop-blur-sm">
+        <div className="mx-auto rounded-[28px] border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-[rgba(2,6,23,0.6)] p-4 shadow-[0_24px_40px_-30px_rgba(15,23,42,0.45)] backdrop-blur-sm">
           <PhonePreview
             reportData={reportData}
             scheme={scheme}
@@ -765,7 +765,7 @@ function PreviewPanel({
           />
         </div>
       </div>
-      <div className="border-t border-border/70 bg-white/88 p-4 flex-shrink-0 backdrop-blur-sm">
+      <div className="border-t border-border/70 bg-white/88 dark:bg-[rgba(15,23,42,0.94)] p-4 flex-shrink-0 backdrop-blur-sm">
         <div className="grid grid-cols-2 gap-3">
           <button
             onClick={onExportPNG}
@@ -789,7 +789,7 @@ function PreviewPanel({
 
 function Footer() {
   return (
-    <footer className="w-full py-4 px-4 text-center text-xs text-muted-foreground border-t border-border/70 bg-white/70 backdrop-blur-sm">
+    <footer className="w-full py-4 px-4 text-center text-xs text-muted-foreground border-t border-border/70 bg-white/70 dark:bg-slate-950/80 backdrop-blur-sm">
       <span>© 2026 龙岗区政数服务和数据管理局</span>
       <span className="mx-2">·</span>
       <span className="text-muted-foreground/70">v2.5</span>

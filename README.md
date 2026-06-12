@@ -82,6 +82,9 @@
 
 ## 快速开始
 
+> 本仓库当前位于工作区的 `app/weekly-report/` 目录下。
+> 如果你是从工作区根目录进入，请先切换到这里再执行后续命令。
+
 ### 安装依赖
 
 ```bash
@@ -95,6 +98,7 @@ bun install
 ### 启动开发服务器
 
 ```bash
+cd app/weekly-report
 npm run dev
 # 或
 bun run dev
@@ -105,6 +109,7 @@ bun run dev
 ### 构建生产版本
 
 ```bash
+cd app/weekly-report
 npm run build
 # 或
 bun run build
@@ -139,6 +144,8 @@ npm run preview
 - [麒麟系统安装](./docs/kylin-install.md) - 麒麟系统特别说明
 - [变更日志](./CHANGELOG.md) - 版本更新记录
 - [贡献指南](./CONTRIBUTING.md) - 如何参与开发
+
+工作区整体目录说明请查看上一级工作区根目录的 [README](../README.md)。
 
 ---
 

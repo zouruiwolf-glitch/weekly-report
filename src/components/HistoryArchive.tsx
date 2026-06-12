@@ -152,7 +152,7 @@ const HistoryArchive = ({ onLoadReport }: HistoryArchiveProps) => {
         accept=".json"
         className="hidden"
       />
-      <div className="tool-surface mb-6 flex items-center justify-between bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(247,250,252,0.98))] px-5 py-4">
+      <div className="tool-surface mb-6 flex items-center justify-between bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(247,250,252,0.98))] px-5 py-4 dark:bg-slate-900">
         <div>
           <div className="tool-section-title">历史任务库</div>
           <p className="mt-1 text-sm text-muted-foreground">查看、复用和导入历史周报记录。</p>
@@ -169,7 +169,7 @@ const HistoryArchive = ({ onLoadReport }: HistoryArchiveProps) => {
           {history.length > 0 && (
             <button
               onClick={handleClearAll}
-              className="flex items-center gap-2 rounded-xl border border-destructive/20 bg-white px-4 py-2 text-sm text-destructive transition hover:bg-destructive/5"
+              className="flex items-center gap-2 rounded-xl border border-destructive/20 bg-white px-4 py-2 text-sm text-destructive transition hover:bg-destructive/5 dark:bg-slate-950 dark:hover:bg-destructive/10"
             >
               <Trash2 className="w-4 h-4" />
               清空全部
@@ -264,7 +264,7 @@ const HistoryArchive = ({ onLoadReport }: HistoryArchiveProps) => {
             className="max-h-[80vh] w-full max-w-2xl overflow-hidden rounded-[24px] border border-border bg-card shadow-[0_28px_70px_-24px_rgba(15,23,42,0.35)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="border-b border-border bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(247,250,252,0.98))] p-6">
+            <div className="border-b border-border bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(247,250,252,0.98))] p-6 dark:bg-slate-900">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-bold text-foreground">{selectedItem.title}</h3>
                 <button

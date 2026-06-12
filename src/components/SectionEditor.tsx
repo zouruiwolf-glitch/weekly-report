@@ -108,7 +108,7 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
 
   return (
     <div
-      className="overflow-hidden rounded-2xl border bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(248,251,254,0.98))] shadow-sm transition-all hover:shadow-md"
+      className="overflow-hidden rounded-2xl border bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(248,251,254,0.98))] dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.96),rgba(7,12,24,0.98))] shadow-sm transition-all hover:shadow-md"
       style={{
         marginLeft: depth * 18,
         borderColor: `${sectionColor}30`,
@@ -124,7 +124,7 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
               {(hasChildren || section.content) && (
                 <button
                   onClick={() => setCollapsed(!collapsed)}
-                  className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-muted-foreground transition hover:bg-secondary hover:text-foreground flex-shrink-0"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-muted-foreground transition hover:bg-secondary hover:text-foreground flex-shrink-0"
                 >
                   {collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </button>
@@ -141,7 +141,7 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
                   type="text"
                   value={section.title}
                   onChange={(e) => onUpdate(section.id, 'title', e.target.value)}
-                  className="min-w-[120px] flex-1 rounded-xl border border-transparent bg-white/60 px-3 py-2 text-sm font-semibold text-foreground shadow-sm outline-none transition hover:border-border focus:border-primary"
+                  className="min-w-[120px] flex-1 rounded-xl border border-transparent bg-white/60 dark:bg-slate-950 px-3 py-2 text-sm font-semibold text-foreground shadow-sm outline-none transition hover:border-border focus:border-primary"
                 />
               )}
               <button
@@ -152,8 +152,8 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
                   onUpdate(section.id, 'showPrefix', newValue);
                 }}
                 type="button"
-                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] transition-all flex-shrink-0 ${
-                  section.showPrefix !== false ? 'bg-secondary text-primary font-medium shadow-sm' : 'bg-slate-100 text-muted-foreground'
+                    className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] transition-all flex-shrink-0 ${
+                  section.showPrefix !== false ? 'bg-secondary text-primary font-medium shadow-sm' : 'bg-slate-100 dark:bg-slate-900 text-muted-foreground'
                 }`}>
                 <span className="text-[10px]">#️⃣</span>
                 <span>序号</span>
@@ -165,8 +165,8 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
                   onUpdate(section.id, 'hasProgress', !section.hasProgress);
                 }}
                 type="button"
-                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] transition-all flex-shrink-0 ${
-                  section.hasProgress ? 'bg-secondary text-primary font-medium shadow-sm' : 'bg-slate-100 text-muted-foreground'
+                    className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] transition-all flex-shrink-0 ${
+                  section.hasProgress ? 'bg-secondary text-primary font-medium shadow-sm' : 'bg-slate-100 dark:bg-slate-900 text-muted-foreground'
                 }`}>
                 <span className="text-[10px]">📊</span>
                 <span>进度条</span>
@@ -180,7 +180,7 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
                   onClick={() => setShowColorPicker(!showColorPicker)}
                 />
                 {showColorPicker && (
-                  <div className="absolute right-0 top-8 z-20 w-56 rounded-2xl border border-border bg-white p-3 shadow-lg"
+                  <div className="absolute right-0 top-8 z-20 w-56 rounded-2xl border border-border bg-white dark:bg-slate-950 p-3 shadow-lg"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="grid grid-cols-6 gap-1.5">
@@ -224,21 +224,21 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
                     {!showSplitDialog ? (
                       <button
                         onClick={() => setShowSplitDialog(true)}
-                        className="flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs text-muted-foreground transition hover:bg-secondary/60 hover:text-primary"
+                        className="flex items-center gap-1 rounded-lg bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs text-muted-foreground transition hover:bg-secondary/60 hover:text-primary"
                         title="拆分内容为子板块"
                       >
                         <Scissors className="w-3 h-3" />
                         拆分内容
                       </button>
                     ) : (
-                      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-slate-50 p-2.5">
+                      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-slate-50 dark:bg-slate-900 p-2.5">
                         <span className="text-xs text-muted-foreground">分隔符:</span>
                         <input
                           type="text"
                           value={splitDelimiter}
                           onChange={(e) => setSplitDelimiter(e.target.value)}
                           placeholder="输入分隔符"
-                          className="w-16 rounded-lg border border-border bg-white px-2 py-1 text-xs"
+                          className="w-16 rounded-lg border border-border bg-white dark:bg-slate-950 px-2 py-1 text-xs text-foreground"
                         />
                         <button
                           onClick={handleSplitContent}
@@ -275,7 +275,7 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
                       placeholder={`请输入${levelLabel}内容（第一行为标题）...`}
                       rows={isExpanded ? undefined : 3}
                       style={isExpanded ? { minHeight: '120px', maxHeight: '400px' } : undefined}
-                      className={`w-full rounded-2xl border border-border bg-white px-3 py-3 text-sm leading-6 text-slate-600 shadow-sm transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${isExpanded ? 'resize-y' : 'resize-none'}`}
+                    className={`w-full rounded-2xl border border-border bg-white dark:bg-slate-950 px-3 py-3 text-sm leading-6 text-slate-600 dark:text-slate-300 shadow-sm transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${isExpanded ? 'resize-y' : 'resize-none'}`}
                     />
                     <button
                       onClick={() => setIsExpanded(!isExpanded)}
@@ -299,7 +299,7 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
                       placeholder={`请输入${levelLabel}内容...`}
                       rows={isExpanded ? undefined : 2}
                       style={isExpanded ? { minHeight: '80px', maxHeight: '400px' } : undefined}
-                      className={`w-full rounded-2xl border border-border bg-white px-3 py-3 text-sm leading-6 text-slate-600 shadow-sm transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${isExpanded ? 'resize-y' : 'resize-none'}`}
+                    className={`w-full rounded-2xl border border-border bg-white dark:bg-slate-950 px-3 py-3 text-sm leading-6 text-slate-600 dark:text-slate-300 shadow-sm transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${isExpanded ? 'resize-y' : 'resize-none'}`}
                     />
                     <button
                       onClick={() => setIsExpanded(!isExpanded)}
@@ -311,7 +311,7 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
                   </div>
                 )}
                 {section.hasProgress && (
-                  <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-[rgba(245,248,252,0.95)] p-3">
+                  <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-[rgba(245,248,252,0.95)] dark:bg-[rgba(15,23,42,0.82)] p-3">
                     <input
                       type="range"
                       min="0"
@@ -335,7 +335,7 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
                           const value = parseInt(e.target.value) || 0;
                           onUpdate(section.id, 'progress', Math.min(100, Math.max(0, value)));
                         }}
-                        className="w-14 rounded-lg border border-border bg-white px-1 py-1 text-center text-sm font-bold focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                        className="w-14 rounded-lg border border-border bg-white dark:bg-slate-950 px-1 py-1 text-center text-sm font-bold focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                         style={{ color: getProgressColor(section.progress) }}
                       />
                       <span className="text-sm font-bold" style={{ color: getProgressColor(section.progress) }}>%</span>
@@ -345,7 +345,7 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
                         <button
                           key={btn.label}
                           onClick={() => onUpdate(section.id, 'progress', btn.value)}
-                          className="rounded-lg border border-border bg-white px-2 py-1 text-[11px] text-foreground transition hover:bg-secondary"
+                          className="rounded-lg border border-border bg-white dark:bg-slate-950 px-2 py-1 text-[11px] text-foreground transition hover:bg-secondary"
                         >
                           {btn.label}
                         </button>
@@ -359,7 +359,7 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
         </div>
       </div>
       {!collapsed && hasChildren && (
-        <div className="border-t border-border/60 bg-[rgba(246,249,252,0.75)] px-2 py-2.5 space-y-2">
+        <div className="border-t border-border/60 bg-[rgba(246,249,252,0.75)] dark:bg-[rgba(2,6,23,0.42)] px-2 py-2.5 space-y-2">
           {section.children.map((child, idx) => (
             <SectionEditor
               key={child.id}
@@ -379,10 +379,10 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
         </div>
       )}
       {!collapsed && (
-        <div className="flex flex-wrap items-center justify-center gap-2 border-t border-dashed border-border/60 bg-white/70 px-2 py-2.5">
+        <div className="flex flex-wrap items-center justify-center gap-2 border-t border-dashed border-border/60 bg-white/70 dark:bg-[rgba(2,6,23,0.5)] px-2 py-2.5">
           <button
             onClick={() => onAddSibling(section.id)}
-            className="flex items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs text-muted-foreground shadow-sm transition hover:bg-secondary/60 hover:text-primary"
+            className="flex items-center gap-1 rounded-lg bg-white dark:bg-slate-950 px-3 py-1.5 text-xs text-muted-foreground shadow-sm transition hover:bg-secondary/60 hover:text-primary"
           >
             <Plus className="w-3 h-3" />
             增加同级
@@ -390,7 +390,7 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
           {canAddChild && (
             <button
               onClick={() => onAddChild(section.id)}
-              className="flex items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs text-muted-foreground shadow-sm transition hover:bg-secondary/60 hover:text-primary"
+              className="flex items-center gap-1 rounded-lg bg-white dark:bg-slate-950 px-3 py-1.5 text-xs text-muted-foreground shadow-sm transition hover:bg-secondary/60 hover:text-primary"
             >
               <Plus className="w-3 h-3" />
               增加下级
@@ -398,7 +398,7 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
           )}
           <button
             onClick={() => onPromote?.(section.id)}
-            className="flex items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs text-muted-foreground shadow-sm transition hover:bg-secondary/60 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1 rounded-lg bg-white dark:bg-slate-950 px-3 py-1.5 text-xs text-muted-foreground shadow-sm transition hover:bg-secondary/60 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={!onPromote || section.level <= 1}
           >
             <ChevronRight className="w-3 h-3 rotate-[-90deg]" />
@@ -406,7 +406,7 @@ const SectionEditor = ({ section, index, depth, scheme, onUpdate, onUpdateBatch,
           </button>
           <button
             onClick={() => onDemote?.(section.id)}
-            className="flex items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs text-muted-foreground shadow-sm transition hover:bg-secondary/60 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1 rounded-lg bg-white dark:bg-slate-950 px-3 py-1.5 text-xs text-muted-foreground shadow-sm transition hover:bg-secondary/60 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={!onDemote || section.level >= 4 || index === 0}
           >
             <ChevronRight className="w-3 h-3 rotate-90" />

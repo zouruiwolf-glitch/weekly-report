@@ -19,7 +19,7 @@ const TemplateCenter = ({ onSelectTemplate, customTemplates, onCreateTemplate, o
 
   return (
     <div className="mx-auto flex h-[calc(100vh-72px)] max-w-7xl flex-col overflow-hidden px-4 py-5 animate-fade-in">
-      <div className="tool-surface mb-4 flex shrink-0 items-center justify-between bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(247,250,252,0.98))] px-5 py-4">
+      <div className="tool-surface mb-4 flex shrink-0 items-center justify-between bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(247,250,252,0.98))] px-5 py-4 dark:bg-slate-900">
         <div>
           <div className="tool-section-title">模板中心</div>
           <p className="mt-1 text-sm text-muted-foreground">保留原有模板能力，用更统一的汇报风格组织视觉样式。</p>
@@ -226,7 +226,7 @@ const TemplateCenter = ({ onSelectTemplate, customTemplates, onCreateTemplate, o
 
             <div
               onClick={() => setShowModal(true)}
-              className="flex min-h-[100px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-primary/35 bg-[rgba(245,249,255,0.82)] p-4 transition-all hover:border-primary hover:bg-secondary"
+              className="flex min-h-[100px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-primary/35 bg-[rgba(245,249,255,0.82)] p-4 transition-all hover:border-primary hover:bg-secondary dark:bg-slate-900/70 dark:hover:bg-slate-800"
             >
               <div className="mb-1 flex h-8 w-8 items-center justify-center rounded-full bg-border">
                 <Plus className="w-4 h-4 text-muted-foreground" />
