@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.1] - 2026-06-15
+
+### Changed
+- Refreshed the weekly report UI toward the reference HTML visual style while preserving existing React features.
+- Reworked preview heading, marker, progress chip, and nested section layouts for more stable export alignment.
+- Switched PNG export to `html-to-image` with WeChat-friendly adaptive scaling.
+- Switched PDF export to browser print output with a complete single-page long document layout.
+- Moved the design guidance into `docs/design-guide.md` for cleaner project documentation.
+
+### Fixed
+- Fixed exported PNG/PDF mismatches where heading markers, dots, icons, and text did not align with the preview.
+- Fixed long PNG export continuity so the exported image is complete rather than viewport-cropped.
+- Improved dark-mode surface contrast after the style migration.
+
 ## [2.5.0] - 2026-03-20
 
 ### Changed
