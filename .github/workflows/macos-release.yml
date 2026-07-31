@@ -20,25 +20,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check release mode
-        id: mode
-        shell: bash
-        env:
-          APPLE_CERTIFICATE_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-        run: |
-          if [[ "$GITHUB_REF_TYPE" == "tag" && -n "$APPLE_CERTIFICATE_P12_BASE64" && -n "$APPLE_CERTIFICATE_PASSWORD" && -n "$APPLE_SIGNING_IDENTITY" && -n "$APPLE_ID" && -n "$APPLE_TEAM_ID" && -n "$APPLE_APP_SPECIFIC_PASSWORD" ]]; then
-            echo "release_mode=signed" >> "$GITHUB_OUTPUT"
-            echo "Signed notarized release mode enabled."
-          else
-            echo "release_mode=adhoc" >> "$GITHUB_OUTPUT"
-            echo "Unsigned/adhoc test mode enabled; no formal release will be created."
-          fi
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -73,9 +54,35 @@ jobs:
           const values = [lock.version, lock.packages[''].version, tauri.version, cargo.match(/^version = "([^"]+)"/m)?.[1], cargoLock.match(/name = "app"\nversion = "([^"]+)"/)?.[1], appMeta.match(/APP_VERSION = '([^']+)'/)?.[1]];
           if (values.some((value) => value !== expected)) throw new Error(`Version mismatch: ${values.join(', ')}`);
           if (expected !== '2.5.2') throw new Error(`Expected 2.5.2, got ${expected}`);
-          if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME !== `v${expected}`) throw new Error(`Tag must be v${expected}`);
+          if (process.env.GITHUB_REF_TYPE === 'tag') {
+            const formalTag = `v${expected}`;
+            const escapedTag = formalTag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const buildTag = new RegExp(`^${escapedTag}-build\\d+$`);
+            if (process.env.GITHUB_REF_NAME !== formalTag && !buildTag.test(process.env.GITHUB_REF_NAME)) {
+              throw new Error(`Tag must be ${formalTag} or ${formalTag}-buildN`);
+            }
+          }
           NODE
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Check release mode
+        id: mode
+        shell: bash
+        env:
+          APPLE_CERTIFICATE_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" == "v${{ steps.version.outputs.version }}" && -n "$APPLE_CERTIFICATE_P12_BASE64" && -n "$APPLE_CERTIFICATE_PASSWORD" && -n "$APPLE_SIGNING_IDENTITY" && -n "$APPLE_ID" && -n "$APPLE_TEAM_ID" && -n "$APPLE_APP_SPECIFIC_PASSWORD" ]]; then
+            echo "release_mode=signed" >> "$GITHUB_OUTPUT"
+            echo "Signed notarized release mode enabled."
+          else
+            echo "release_mode=adhoc" >> "$GITHUB_OUTPUT"
+            echo "Unsigned/adhoc test mode enabled; no formal release will be created."
+          fi
 
       - name: Verify frontend
         run: npm run verify
@@ -89,6 +96,7 @@ jobs:
         env:
           CI: true
         with:
+          tauriScript: npm run tauri
           args: --target universal-apple-darwin --config src-tauri/tauri.macos.conf.json
 
       - name: Import Apple signing certificate
