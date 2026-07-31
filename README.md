@@ -1,12 +1,12 @@
 # AI 政务周报系统
 
-[![Version](https://img.shields.io/badge/version-2.5-blue.svg)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.5.2-blue.svg)](./CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
 
 一个开箱即用的政务周报智能生成与管理平台，由龙岗区政数局数据管理科倾力打造。采用 AI 辅助编程技术（Vibe Coding）开发，致力于简化政务周报制作流程，让数据汇报更高效、更专业。
 
-**当前版本**：v2.5
+**当前版本**：v2.5.2
 **开发单位**：龙岗区政数服务和数据管理局 · 数据管理科
 
 ---
@@ -142,6 +142,7 @@ npm run preview
 - [部署指南](./docs/deployment-guide.md) - 部署到生产环境
 - [产品需求文档](./docs/prd/v2.1.md) - 功能需求说明
 - [麒麟系统安装](./docs/kylin-install.md) - 麒麟系统特别说明
+- [macOS 客户端安装](./docs/macos-install.md) - Universal 原生客户端安装、签名和 Gatekeeper 说明
 - [变更日志](./CHANGELOG.md) - 版本更新记录
 - [贡献指南](./CONTRIBUTING.md) - 如何参与开发
 
@@ -184,9 +185,7 @@ npm run preview
 ```
 
 **macOS 用户：**
-```bash
-双击 scripts/start-macos.command
-```
+下载 `weekly-report-v2.5.2-macos-universal.dmg`，将“周报工具”拖入“应用程序”后打开。无需 Node.js、npm 或 npx；详见 [macOS 客户端安装说明](./docs/macos-install.md)。
 
 **麒麟系统用户：**
 ```bash
@@ -209,7 +208,7 @@ chmod +x scripts/start-kylin.sh
 │   ├── technical/             # 技术文档
 │   └── assets/                # 文档资源
 ├── scripts/               # 脚本文件
-│   ├── start-*.bat/sh/command # 启动脚本
+│   ├── start-*.bat/sh/command # Windows/麒麟启动脚本；macOS command 仅为废弃提示
 │   ├── build-tauri.ps1        # 构建脚本
 │   └── create-release-zip.ps1 # 打包脚本
 ├── src/                   # React 源代码
@@ -302,6 +301,8 @@ npm run build
 
 | 版本 | 日期 | 主要更新 |
 |------|------|----------|
+| v2.5.2 | 2026-07-31 | 新增 macOS Universal 原生客户端构建、DMG/App 打包、签名公证工作流和安装说明 |
+| v2.5.1 | 2026-07-07 | 桌面便携包稳定化、PNG/PDF真实下载修复、首行缩进优化、版本一致性与导出E2E验证补强 |
 | v2.5 | 2026-03-20 | 界面优化（默认模板调整、默认数据优化、边框样式统一、Banner布局优化、导入逻辑优化）、PDF导出体积优化、历史任务库支持导入JSON |
 | v2.4 | 2026-03-17 | 导出功能优化（PNG/PDF 均改为完整长图模式，不再分页分割） |
 | v2.3 | 2026-03-17 | PDF导出分页修复（解决不完整和分页不连续问题）、预览样式优化（移除标题竖条和日期背景框） |
@@ -315,8 +316,8 @@ npm run build
 ## 技术支持
 
 **开发单位**：龙岗区政数服务和数据管理局 · 数据管理科  
-**系统版本**：v2.5  
-**更新日期**：2026-03-20
+**系统版本**：v2.5.2
+**更新日期**：2026-07-31
 
 ---
 

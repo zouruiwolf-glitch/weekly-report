@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.2] - 2026-07-31
+
+### Added
+- Added macOS Universal (`arm64` + `x86_64`) Tauri client packaging for macOS 11+.
+- Added GitHub Actions workflow for adhoc artifacts and signed/notarized Draft Releases.
+- Added `scripts/package-macos.sh` with `ditto`, `lipo`, `Info.plist`, `hdiutil`, and SHA-256 checks.
+- Added macOS installation and Gatekeeper guidance.
+
+### Changed
+- Unified application versions at `2.5.2`.
+- Removed the direct Windows-only Rollup native dependency so `npm ci` selects the native optional package for the current platform.
+- Marked `scripts/start-macos.command` as deprecated; the DMG is now the macOS distribution path.
+
 ## [2.5.1] - 2026-06-15
 
 ### Changed

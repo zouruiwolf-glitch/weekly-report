@@ -10,6 +10,31 @@ interface PhonePreviewProps {
 
 const withAlpha = (hex: string, alpha: string) => `${hex}${alpha}`;
 
+const renderParagraphs = (
+  content: string,
+  className: string,
+  color: string,
+) => {
+  const paragraphs = content
+    .split(/\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+
+  if (paragraphs.length === 0) {
+    return null;
+  }
+
+  return paragraphs.map((paragraph, index) => (
+    <p
+      key={`${paragraph}-${index}`}
+      className={`preview-body-paragraph whitespace-pre-wrap ${className}`}
+      style={{ color }}
+    >
+      {paragraph}
+    </p>
+  ));
+};
+
 const getContentBackground = (templateStyle?: TemplateStyle | null) => {
   if (templateStyle?.id === 'darktech' || templateStyle?.id === 'tech-dark' || templateStyle?.id === 'neon') {
     return '#111827';
@@ -80,11 +105,7 @@ const PhonePreview = ({ reportData, scheme, bannerImage, templateStyle }: PhoneP
               </span>
             )}
           </div>
-          {section.content && (
-            <p className="mb-2 whitespace-pre-wrap pl-3 text-[13px] leading-[1.85]" style={{ color: textColor }}>
-              {section.content}
-            </p>
-          )}
+          {section.content && renderParagraphs(section.content, 'mb-2 pl-3 text-[13px] leading-[1.85]', textColor)}
           {section.children?.map((child, childIndex) => renderSection(child, childIndex, 1))}
         </section>
       );
@@ -109,11 +130,7 @@ const PhonePreview = ({ reportData, scheme, bannerImage, templateStyle }: PhoneP
             )}
           </div>
           <div className="px-3 py-2.5">
-            {section.content && (
-              <p className="mb-2 whitespace-pre-wrap text-[13px] leading-[1.8]" style={{ color: textColor }}>
-                {section.content}
-              </p>
-            )}
+            {section.content && renderParagraphs(section.content, 'mb-2 text-[13px] leading-[1.8]', textColor)}
             {section.children?.map((child, childIndex) => renderSection(child, childIndex, 2))}
           </div>
         </div>
@@ -141,11 +158,7 @@ const PhonePreview = ({ reportData, scheme, bannerImage, templateStyle }: PhoneP
               </span>
             )}
           </div>
-          {section.content && (
-            <p className="whitespace-pre-wrap text-[12.5px] leading-[1.75]" style={{ color: textColor }}>
-              {section.content}
-            </p>
-          )}
+          {section.content && renderParagraphs(section.content, 'text-[12.5px] leading-[1.75]', textColor)}
           {section.children?.map((child, childIndex) => renderSection(child, childIndex, 3))}
         </article>
       );
@@ -171,11 +184,7 @@ const PhonePreview = ({ reportData, scheme, bannerImage, templateStyle }: PhoneP
                 </span>
               )}
             </div>
-            {section.content && (
-              <p className="mt-1 whitespace-pre-wrap text-[12px] leading-[1.7]" style={{ color: mutedTextColor }}>
-                {section.content}
-              </p>
-            )}
+            {section.content && renderParagraphs(section.content, 'mt-1 text-[12px] leading-[1.7]', mutedTextColor)}
           </div>
         </div>
       </div>

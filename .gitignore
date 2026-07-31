@@ -62,6 +62,7 @@ test-output-*
 artifacts/
 
 # Release archives (使用 GitHub Releases 管理)
+/releases/
 release/
 release-desktop/
 release/archives/

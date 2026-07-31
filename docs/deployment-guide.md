@@ -185,7 +185,7 @@ npm run tauri build
 release/
 ├── dist/                      # 应用静态文件（必需）
 ├── start-windows.bat          # Windows 启动脚本
-├── start-macos.command        # macOS 启动脚本
+├── start-macos.command        # macOS 历史脚本，仅显示废弃提示
 ├── start-kylin.sh             # 麒麟系统启动脚本
 ├── README.md                  # 项目说明
 ├── USER_GUIDE.md              # 用户使用手册
@@ -202,9 +202,13 @@ release/
 3. 自动打开浏览器访问 http://localhost:8080
 
 **macOS 用户：**
-1. 解压 release_v2.2.zip
-2. 双击 `start-macos.command`
-3. 自动打开浏览器访问 http://localhost:8080
+1. 从 GitHub Releases 下载 `weekly-report-v2.5.2-macos-universal.dmg`（正式发布优先下载 DMG）
+2. 双击 DMG，将“周报工具”拖入“应用程序”文件夹
+3. 从“应用程序”打开客户端；不需要 Node.js 或 npx
+
+详细说明见 [macOS 客户端安装说明](./macos-install.md)。`start-macos.command` 仅保留作历史兼容提示，已不再启动客户端。
+
+正式发布的 notarization/stapling 只作用于 DMG；`.app.zip` 仅供高级用户或备用分发，不能替代 DMG 的 Gatekeeper 验证。
 
 **麒麟系统用户：**
 1. 解压 release_v2.2.zip
@@ -303,5 +307,5 @@ release/
 ## 技术支持
 
 **开发单位**：龙岗区政数服务和数据管理局 · 数据管理科  
-**系统版本**：v2.5  
-**更新日期**：2026-03-20
+**系统版本**：v2.5.2
+**更新日期**：2026-07-31

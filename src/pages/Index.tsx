@@ -23,6 +23,7 @@ import { countWords, countSections, getTodayString } from '@/lib/report-utils';
 import { useUndoRedo } from '@/hooks/useUndoRedo';
 import { useReportHistory } from '@/hooks/useReportHistory';
 import { useExport } from '@/hooks/useExport';
+import { APP_VERSION } from '@/lib/app-meta';
 import { Plus, Save, Image, FileText, RotateCcw, Hash, Undo, Redo } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -403,9 +404,9 @@ const Index = () => {
     const element = previewRef.current?.querySelector('.phone-preview-inner') as HTMLElement;
     if (!element) return;
     toast.success('正在生成 PNG...');
-    const success = await exportPNG(element, { reportData, scheme: currentScheme, bannerImage });
-    if (success) {
-      toast.success('PNG 导出成功');
+    const result = await exportPNG(element, { reportData, scheme: currentScheme, bannerImage });
+    if (result.success) {
+      toast.success(result.filePath ? `PNG 已保存到：${result.filePath}` : 'PNG 下载已触发，请查看浏览器下载记录');
       saveToHistory(reportData, currentScheme, bannerImage);
     } else {
       toast.error('导出失败');
@@ -416,9 +417,9 @@ const Index = () => {
     const element = previewRef.current?.querySelector('.phone-preview-inner') as HTMLElement;
     if (!element) return;
     toast.success('正在生成 PDF...');
-    const success = await exportPDF(element, { reportData, scheme: currentScheme, bannerImage });
-    if (success) {
-      toast.success('PDF 导出成功');
+    const result = await exportPDF(element, { reportData, scheme: currentScheme, bannerImage });
+    if (result.success) {
+      toast.success(result.filePath ? `PDF 已保存到：${result.filePath}` : 'PDF 下载已触发，请查看浏览器下载记录');
       saveToHistory(reportData, currentScheme, bannerImage);
     } else {
       toast.error('导出失败');
@@ -769,6 +770,7 @@ function PreviewPanel({
         <div className="grid grid-cols-2 gap-3">
           <button
             onClick={onExportPNG}
+            data-testid="export-png-button"
             className="py-2.5 text-white rounded-xl transition text-sm font-medium flex items-center justify-center gap-1.5 shadow-sm"
             style={{ background: 'var(--gradient-green)' }}
           >
@@ -776,6 +778,7 @@ function PreviewPanel({
           </button>
           <button
             onClick={onExportPDF}
+            data-testid="export-pdf-button"
             className="py-2.5 text-white rounded-xl transition text-sm font-medium flex items-center justify-center gap-1.5 shadow-sm"
             style={{ background: 'var(--gradient-gold)' }}
           >
@@ -792,7 +795,7 @@ function Footer() {
     <footer className="w-full py-4 px-4 text-center text-xs text-muted-foreground border-t border-border/70 bg-white/70 dark:bg-slate-950/80 backdrop-blur-sm">
       <span>© 2026 龙岗区政数服务和数据管理局</span>
       <span className="mx-2">·</span>
-      <span className="text-muted-foreground/70">v2.5</span>
+      <span className="text-muted-foreground/70">v{APP_VERSION}</span>
     </footer>
   );
 }

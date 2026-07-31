@@ -8,6 +8,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { APP_VERSION } from '@/lib/app-meta';
 
 interface NavbarProps {
   activeTab: string;
@@ -55,7 +56,7 @@ const Navbar = ({ activeTab, onTabChange, wordCount = 0, sectionCount = 0 }: Nav
               <div className="flex items-center gap-2">
                 <h1 className="truncate text-[17px] font-semibold tracking-[0.08em] text-white">AI 政务周报系统</h1>
                 <span className="rounded-full bg-white/16 px-2 py-0.5 text-[10px] font-semibold text-white/92 ring-1 ring-white/20">
-                  v2.5
+                  v{APP_VERSION}
                 </span>
               </div>
               <p className="truncate text-[11px] text-white/78">左侧编辑填报，右侧实时预览与导出</p>

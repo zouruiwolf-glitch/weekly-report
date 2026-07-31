@@ -1,7 +1,7 @@
 {
   "name": "vite_react_shadcn_ts",
   "private": true,
-  "version": "2.5.1",
+  "version": "2.5.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,8 +9,16 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
+    "tauri": "tauri",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+    "test:e2e": "node scripts/run-e2e.mjs",
+    "verify": "npm run lint && npm run typecheck && npm run test && npm run test:e2e",
+    "verify:desktop": "cd src-tauri && cargo check",
+    "tauri:build:macos": "tauri build --target universal-apple-darwin --config src-tauri/tauri.macos.conf.json",
+    "package:macos": "bash scripts/package-macos.sh",
+    "release:zip": "powershell -ExecutionPolicy Bypass -File scripts/create-release-zip.ps1 -SkipBuild"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -50,6 +58,7 @@
     "embla-carousel-react": "^8.6.0",
     "html-to-image": "^1.11.13",
     "input-otp": "^1.4.2",
+    "jspdf": "^4.2.1",
     "lucide-react": "^0.462.0",
     "mammoth": "^1.9.0",
     "next-themes": "^0.3.0",
@@ -69,7 +78,6 @@
   "devDependencies": {
     "@eslint/js": "^9.32.0",
     "@playwright/test": "^1.57.0",
-    "@rollup/rollup-win32-x64-msvc": "^4.60.0",
     "@tailwindcss/typography": "^0.5.16",
     "@tauri-apps/cli": "^2.10.1",
     "@testing-library/jest-dom": "^6.6.0",

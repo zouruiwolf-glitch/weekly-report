@@ -1,3 +1,4 @@
+/* eslint-disable no-useless-escape */
 import { Upload, FileText, X, Loader2 } from 'lucide-react';
 import { useState, useRef } from 'react';
 import mammoth from 'mammoth';
@@ -36,6 +37,8 @@ interface ProcessedItem {
   level: number;
   numbering: NumberingInfo | null;
   confidence: number;
+  hasProgress?: boolean;
+  progress?: number;
   isVirtual?: boolean;
   note?: string;
 }
@@ -932,6 +935,8 @@ const DocumentImport = ({ onImportComplete }: DocumentImportProps) => {
             level: block.level,
             numbering: block.numbering,
             confidence: block.confidence,
+            hasProgress: block.hasProgress,
+            progress: block.progress,
             isVirtual: block.isVirtual,
             note: block.note
           },
@@ -977,8 +982,8 @@ const DocumentImport = ({ onImportComplete }: DocumentImportProps) => {
           title: cleanedTitle,
           level: sec.item.level as 1 | 2 | 3 | 4,
           content: contentText,
-          hasProgress: (sec.item as any).hasProgress || false,
-          progress: (sec.item as any).progress || 0,
+          hasProgress: sec.item.hasProgress || false,
+          progress: sec.item.progress || 0,
           customColor: null,
           showPrefix: true,
           children: convertToSections(sec.children)

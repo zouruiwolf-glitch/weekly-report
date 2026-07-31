@@ -1,0 +1,209 @@
+name: macOS Universal Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build macOS Universal
+    runs-on: macos-15
+    outputs:
+      release_mode: ${{ steps.mode.outputs.release_mode }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check release mode
+        id: mode
+        shell: bash
+        env:
+          APPLE_CERTIFICATE_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" && -n "$APPLE_CERTIFICATE_P12_BASE64" && -n "$APPLE_CERTIFICATE_PASSWORD" && -n "$APPLE_SIGNING_IDENTITY" && -n "$APPLE_ID" && -n "$APPLE_TEAM_ID" && -n "$APPLE_APP_SPECIFIC_PASSWORD" ]]; then
+            echo "release_mode=signed" >> "$GITHUB_OUTPUT"
+            echo "Signed notarized release mode enabled."
+          else
+            echo "release_mode=adhoc" >> "$GITHUB_OUTPUT"
+            echo "Unsigned/adhoc test mode enabled; no formal release will be created."
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Rust targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium
+
+      - name: Check versions
+        id: version
+        shell: bash
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          node <<'NODE'
+          const fs = require('node:fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+          const tauri = JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json', 'utf8'));
+          const cargo = fs.readFileSync('src-tauri/Cargo.toml', 'utf8');
+          const cargoLock = fs.readFileSync('src-tauri/Cargo.lock', 'utf8');
+          const appMeta = fs.readFileSync('src/lib/app-meta.ts', 'utf8');
+          const expected = pkg.version;
+          const values = [lock.version, lock.packages[''].version, tauri.version, cargo.match(/^version = "([^"]+)"/m)?.[1], cargoLock.match(/name = "app"\nversion = "([^"]+)"/)?.[1], appMeta.match(/APP_VERSION = '([^']+)'/)?.[1]];
+          if (values.some((value) => value !== expected)) throw new Error(`Version mismatch: ${values.join(', ')}`);
+          if (expected !== '2.5.2') throw new Error(`Expected 2.5.2, got ${expected}`);
+          if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME !== `v${expected}`) throw new Error(`Tag must be v${expected}`);
+          NODE
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Verify frontend
+        run: npm run verify
+
+      - name: Verify Rust
+        working-directory: src-tauri
+        run: cargo test --locked
+
+      - name: Build Universal app
+        uses: tauri-apps/tauri-action@v0
+        env:
+          CI: true
+        with:
+          args: --target universal-apple-darwin --config src-tauri/tauri.macos.conf.json
+
+      - name: Import Apple signing certificate
+        if: steps.mode.outputs.release_mode == 'signed'
+        uses: apple-actions/import-codesign-certs@v3
+        with:
+          p12-file-base64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
+          p12-password: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+
+      - name: Sign Universal app
+        if: steps.mode.outputs.release_mode == 'signed'
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        shell: bash
+        run: |
+          APP_PATH="src-tauri/target/universal-apple-darwin/release/bundle/macos/周报工具.app"
+          codesign --deep --force --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$APP_PATH"
+          codesign --verify --deep --strict "$APP_PATH"
+
+      - name: Package Universal artifacts
+        env:
+          BUILD_FLAVOR: ${{ steps.mode.outputs.release_mode }}
+        run: bash scripts/package-macos.sh
+
+      - name: Notarize DMG
+        if: steps.mode.outputs.release_mode == 'signed'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        shell: bash
+        run: |
+          DMG="releases/v${{ steps.version.outputs.version }}-macos-universal/weekly-report-v${{ steps.version.outputs.version }}-macos-universal.dmg"
+          xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --wait
+          xcrun stapler staple "$DMG"
+          xcrun stapler validate "$DMG"
+          spctl --assess --type open --context context:primary-signature "$DMG"
+
+      - name: Recalculate checksums after stapling
+        if: steps.mode.outputs.release_mode == 'signed'
+        shell: bash
+        run: |
+          OUTPUT_DIR="releases/v${{ steps.version.outputs.version }}-macos-universal"
+          (
+            cd "$OUTPUT_DIR"
+            shasum -a 256 "weekly-report-v${{ steps.version.outputs.version }}-macos-universal.app.zip" "weekly-report-v${{ steps.version.outputs.version }}-macos-universal.dmg"
+          ) > "$OUTPUT_DIR/SHA256SUMS.txt"
+
+      - name: Mark adhoc artifact
+        if: steps.mode.outputs.release_mode == 'adhoc'
+        run: echo "UNSIGNED/ADHOC TEST BUILD - NOT A FORMAL RELEASE" > "releases/v${{ steps.version.outputs.version }}-macos-universal/RELEASE-STATUS.txt"
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-v${{ steps.version.outputs.version }}-${{ steps.mode.outputs.release_mode }}
+          path: releases/v${{ steps.version.outputs.version }}-macos-universal/
+          if-no-files-found: error
+
+  verify-intel:
+    name: Validate Universal app on Intel
+    needs: build
+    runs-on: macos-15-intel
+    steps:
+      - name: Download same app artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-v${{ needs.build.outputs.version }}-${{ needs.build.outputs.release_mode }}
+          path: release
+
+      - name: Validate executable, architectures, metadata, and signing
+        shell: bash
+        run: |
+          if [[ '${{ needs.build.outputs.release_mode }}' == 'signed' ]]; then
+            BASE_NAME="weekly-report-v${{ needs.build.outputs.version }}-macos-universal"
+          else
+            BASE_NAME="weekly-report-v${{ needs.build.outputs.version }}-macos-universal-adhoc-unsigned"
+          fi
+          ZIP="release/$BASE_NAME.app.zip"
+          test -f "$ZIP"
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          ditto -x -k "$ZIP" "$TMP_DIR"
+          APP_PATH="$TMP_DIR/周报工具.app"
+          APP_BINARY="$(find "$APP_PATH/Contents/MacOS" -type f -print -quit)"
+          test -x "$APP_BINARY"
+          ARCHES="$(lipo -archs "$APP_BINARY")"
+          [[ "$ARCHES" == *arm64* && "$ARCHES" == *x86_64* ]]
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PATH/Contents/Info.plist" | grep -Fx '${{ needs.build.outputs.version }}'
+          if [[ '${{ needs.build.outputs.release_mode }}' == 'signed' ]]; then
+            codesign --verify --deep --strict "$APP_PATH"
+          else
+            codesign --display --verbose=2 "$APP_PATH" || echo "Adhoc artifact has no formal signing identity; binary and architecture checks passed."
+          fi
+
+  draft-release:
+    name: Create Draft Release
+    needs: [build, verify-intel]
+    if: needs.build.outputs.release_mode == 'signed' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-v${{ needs.build.outputs.version }}-signed
+          path: release
+
+      - name: Create draft release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.build.outputs.version }}
+          name: 周报工具 v${{ needs.build.outputs.version }}
+          draft: true
+          files: |
+            release/weekly-report-v${{ needs.build.outputs.version }}-macos-universal.dmg
+            release/weekly-report-v${{ needs.build.outputs.version }}-macos-universal.app.zip
+            release/SHA256SUMS.txt
+            release/BUILD-METADATA.txt

@@ -264,6 +264,10 @@
   white-space: nowrap;
 }
 
+.preview-body-paragraph {
+  text-indent: 2em;
+}
+
 .preview-level-two-heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

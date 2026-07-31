@@ -1,46 +1,87 @@
-# PowerShell 脚本：创建分发压缩包
-# 用法：双击运行或右键选择"使用 PowerShell 运行"
+param(
+  [switch]$SkipBuild
+)
 
 $ErrorActionPreference = "Stop"
 
-# 获取脚本所在目录
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$projectRoot = Split-Path -Parent $scriptDir
-$releaseDir = Join-Path $projectRoot "release"
-$outputFile = Join-Path $projectRoot "weekly-report-v2.5-web.zip"
+$appRoot = Split-Path -Parent $scriptDir
+$workspaceRoot = Split-Path -Parent (Split-Path -Parent $appRoot)
+$releaseRoot = Join-Path $workspaceRoot "releases"
+$packageJsonPath = Join-Path $appRoot "package.json"
+$packageJson = Get-Content $packageJsonPath -Raw | ConvertFrom-Json
+$version = $packageJson.version
 
-# 切换到 release 目录
-Set-Location $releaseDir
-
-Write-Host "正在创建压缩包..." -ForegroundColor Cyan
-
-# 删除已存在的压缩包（如果存在）
-if (Test-Path $outputFile) {
-    Remove-Item $outputFile -Force
+if (-not $version) {
+  throw "Cannot read version from package.json"
 }
 
-# 使用 Compress-Archive 创建压缩包
-Compress-Archive -Path "*" -DestinationPath $outputFile -CompressionLevel Optimal
+if (-not $SkipBuild) {
+  Push-Location $appRoot
+  try {
+    Write-Host "Building frontend..." -ForegroundColor Cyan
+    npm run build
+  } finally {
+    Pop-Location
+  }
+}
+
+$targets = @(
+  @{
+    Name = "windows-desktop-portable"
+    Folder = "v$version-desktop-portable"
+    RequiredFiles = @("README.txt")
+    RequiredPatterns = @("*.exe")
+  },
+  @{
+    Name = "kylin-uos-portable"
+    Folder = "v$version-kylin-uos-portable"
+    RequiredFiles = @("dist/index.html", "start-kylin.sh", "README.txt")
+    RequiredPatterns = @()
+  }
+)
 
 Write-Host ""
-Write-Host "========================================" -ForegroundColor Green
-Write-Host "✅ 压缩包创建成功！" -ForegroundColor Green
-Write-Host "========================================" -ForegroundColor Green
-Write-Host ""
-Write-Host "输出文件: $outputFile" -ForegroundColor White
-Write-Host ""
-Write-Host "压缩包内容:" -ForegroundColor Cyan
+Write-Host "Checking and compressing v$version release packages..." -ForegroundColor Cyan
 
-# 显示压缩包内容
-Get-ChildItem -Recurse | Where-Object { $_.FullName -notlike "*\.git*" } | ForEach-Object {
-    $indent = "  "
-    if ($_.PSIsContainer) {
-        Write-Host "$indent📁 $($_.Name)/" -ForegroundColor Yellow
-    } else {
-        Write-Host "$indent📄 $($_.Name)" -ForegroundColor Gray
+foreach ($target in $targets) {
+  $sourceDir = Join-Path $releaseRoot $target.Folder
+  if (-not (Test-Path $sourceDir)) {
+    throw "Missing release folder: $sourceDir"
+  }
+
+  foreach ($relativePath in $target.RequiredFiles) {
+    $requiredPath = Join-Path $sourceDir $relativePath
+    if (-not (Test-Path $requiredPath)) {
+      throw "$($target.Name) missing required file: $requiredPath"
     }
+  }
+
+  foreach ($pattern in $target.RequiredPatterns) {
+    $matches = Get-ChildItem -Path $sourceDir -Filter $pattern -File -ErrorAction SilentlyContinue
+    if (-not $matches) {
+      throw "$($target.Name) missing required file pattern: $pattern"
+    }
+  }
+
+  $zipPath = Join-Path $releaseRoot "$($target.Folder).zip"
+  $rootZipPath = Join-Path $workspaceRoot "$($target.Folder).zip"
+
+  if (Test-Path $zipPath) {
+    Remove-Item $zipPath -Force
+  }
+
+  Compress-Archive -Path (Join-Path $sourceDir "*") -DestinationPath $zipPath -CompressionLevel Optimal
+  Copy-Item $zipPath $rootZipPath -Force
+
+  $zipInfo = Get-Item $zipPath
+  if ($zipInfo.Length -le 0) {
+    throw "Zip file is empty: $zipPath"
+  }
+
+  Write-Host "Created: $zipPath" -ForegroundColor Green
+  Write-Host "Copied:  $rootZipPath" -ForegroundColor DarkGreen
 }
 
 Write-Host ""
-Write-Host "按任意键退出..." -ForegroundColor DarkGray
-$x = $host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
+Write-Host "Release zip packages are ready." -ForegroundColor Green

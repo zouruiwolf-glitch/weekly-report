@@ -8,6 +8,7 @@ const TARGET_WECHAT_IMAGE_PIXELS = 8_000_000;
 const PX_TO_MM = 25.4 / 96;
 
 const loadHtmlToImage = () => import('html-to-image');
+const loadJsPdf = () => import('jspdf');
 
 interface ExportOptions {
   reportData: ReportData;
@@ -15,8 +16,55 @@ interface ExportOptions {
   bannerImage: string | null;
 }
 
+interface ExportResult {
+  success: boolean;
+  fileName?: string;
+  filePath?: string;
+  method?: 'desktop' | 'browser' | 'print';
+}
+
+declare global {
+  interface Window {
+    __TAURI_INTERNALS__?: unknown;
+  }
+}
+
 function getSafeFileName(name: string) {
   return name.replace(/[\\/:*?"<>|]/g, '_').trim() || '周报';
+}
+
+async function dataUrlToBlob(dataUrl: string) {
+  const response = await fetch(dataUrl);
+  return response.blob();
+}
+
+function downloadBlob(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = fileName;
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+
+  window.setTimeout(() => {
+    link.remove();
+    URL.revokeObjectURL(url);
+  }, 1000);
+}
+
+async function saveDataUrl(dataUrl: string, fileName: string): Promise<ExportResult> {
+  const tauriCore = await import('@tauri-apps/api/core');
+
+  if (tauriCore.isTauri() || window.__TAURI_INTERNALS__) {
+    const filePath = await tauriCore.invoke<string>('save_data_url_to_downloads', { fileName, dataUrl });
+    return { success: true, fileName, filePath, method: 'desktop' };
+  }
+
+  const blob = await dataUrlToBlob(dataUrl);
+  downloadBlob(blob, fileName);
+  return { success: true, fileName, method: 'browser' };
 }
 
 function escapeHtml(value: string) {
@@ -26,6 +74,36 @@ function escapeHtml(value: string) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+async function createPngDataUrl(element: HTMLElement) {
+  const { clone, dispose } = createExportClone(element);
+
+  try {
+    const htmlToImage = await loadHtmlToImage();
+    await waitForStableLayout(clone);
+
+    const contentHeight = getElementHeight(clone);
+    clone.style.height = `${contentHeight}px`;
+
+    const dataUrl = await htmlToImage.toPng(clone, {
+      cacheBust: true,
+      backgroundColor: '#ffffff',
+      pixelRatio: getWechatPixelRatio(contentHeight),
+      width: EXPORT_WIDTH,
+      height: contentHeight,
+      style: {
+        width: `${EXPORT_WIDTH}px`,
+        height: `${contentHeight}px`,
+        overflow: 'visible',
+        transform: 'none',
+      },
+    });
+
+    return { dataUrl, contentHeight };
+  } finally {
+    dispose();
+  }
 }
 
 async function waitForStableLayout(root: HTMLElement, doc: Document = document) {
@@ -180,72 +258,44 @@ export function useExport() {
   const exportPNG = useCallback(async (
     element: HTMLElement,
     options: ExportOptions
-  ): Promise<boolean> => {
+  ): Promise<ExportResult> => {
     const { reportData } = options;
-    const { clone, dispose } = createExportClone(element);
 
     try {
-      const htmlToImage = await loadHtmlToImage();
-      await waitForStableLayout(clone);
-
-      const contentHeight = getElementHeight(clone);
-      clone.style.height = `${contentHeight}px`;
-
-      const dataUrl = await htmlToImage.toPng(clone, {
-        cacheBust: true,
-        backgroundColor: '#ffffff',
-        pixelRatio: getWechatPixelRatio(contentHeight),
-        width: EXPORT_WIDTH,
-        height: contentHeight,
-        style: {
-          width: `${EXPORT_WIDTH}px`,
-          height: `${contentHeight}px`,
-          overflow: 'visible',
-          transform: 'none',
-        },
-      });
-
-      const link = document.createElement('a');
-      link.download = `${getSafeFileName(reportData.title || '周报')}_${new Date().toISOString().slice(0, 10)}.png`;
-      link.href = dataUrl;
-      link.click();
-
-      return true;
+      const { dataUrl } = await createPngDataUrl(element);
+      const fileName = `${getSafeFileName(reportData.title || '周报')}_${new Date().toISOString().slice(0, 10)}.png`;
+      return await saveDataUrl(dataUrl, fileName);
     } catch (error) {
       console.error('PNG导出错误:', error);
-      return false;
-    } finally {
-      dispose();
+      return { success: false };
     }
   }, []);
 
   const exportPDF = useCallback(async (
     element: HTMLElement,
     options: ExportOptions
-  ): Promise<boolean> => {
+  ): Promise<ExportResult> => {
     const { reportData } = options;
-    const { clone, dispose } = createExportClone(element);
 
     try {
-      await waitForStableLayout(clone);
-      const contentHeight = getElementHeight(clone);
-      const reportTitle = getSafeFileName(reportData.title || '周报');
-      const printWindow = window.open('', '_blank', 'width=460,height=720');
+      const { dataUrl, contentHeight } = await createPngDataUrl(element);
+      const { jsPDF } = await loadJsPdf();
+      const widthMm = EXPORT_WIDTH * PX_TO_MM;
+      const heightMm = Math.max(contentHeight, 1) * PX_TO_MM;
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: [widthMm, heightMm],
+        compress: true,
+      });
 
-      if (!printWindow) {
-        return false;
-      }
+      pdf.addImage(dataUrl, 'PNG', 0, 0, widthMm, heightMm, undefined, 'FAST');
 
-      printWindow.document.open();
-      printWindow.document.write(buildPrintHtml(clone, reportTitle, contentHeight));
-      printWindow.document.close();
-
-      return true;
+      const fileName = `${getSafeFileName(reportData.title || '周报')}_${new Date().toISOString().slice(0, 10)}.pdf`;
+      return await saveDataUrl(pdf.output('datauristring'), fileName);
     } catch (error) {
       console.error('PDF导出错误:', error);
-      return false;
-    } finally {
-      dispose();
+      return { success: false };
     }
   }, []);
 
